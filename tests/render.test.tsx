@@ -732,3 +732,71 @@ describe("5.6 Context of the processing: heading and Guidance without a text box
     expect(html.match(/<textarea/g)?.length).toBe(4);
   });
 });
+
+describe("5.7 Data sharing: recipients have no 'Answer options'", () => {
+  it("shows the recipient fields without any 'Answer options' control", () => {
+    const html = render("E7", pageWithRecords()).replace(/<!-- -->/g, "");
+    expect(html).toContain("Recipient name");
+    expect(html).toContain("Transfer method");
+    // only the "No data is shared" checkbox keeps its control; nothing inside the recipients does
+    expect(html.slice(html.indexOf("Recipients"))).not.toContain("Answer options");
+    expect(html).toContain("Answer options for No data is shared");
+  });
+});
+
+describe("6.2 AI system description", () => {
+  it("shows the five questions without 'Answer options'", () => {
+    const html = render("F2", pageWithRecords()).replace(/<!-- -->/g, "");
+    expect(html).toContain("AI type");
+    expect(html).toContain("Data outputs");
+    expect(html).not.toContain("Answer options");
+  });
+});
+
+describe("7.1 Internal policies", () => {
+  it("shows the questions without any 'Answer options'", () => {
+    const p = pageStub({ fields: { "G.internal.status|": { value: "NO", state: "ANSWERED", rationale: null, revision: 1, editorName: "A", lastEditedAt: "2026-11-07T10:00:00.000Z" } } });
+    const html = render("G1", p).replace(/<!-- -->/g, "");
+    expect(html).toContain("Does the processing comply with the relevant internal policies");
+    expect(html).toContain("What is missing?");
+    expect(html).not.toContain("Answer options");
+  });
+});
+
+describe("7.2 External requirements", () => {
+  it("shows the question and the requirement fields without any 'Answer options'", () => {
+    const html = render("G2", pageWithRecords()).replace(/<!-- -->/g, "");
+    expect(html).toContain("Does the processing need to comply with any external regulations");
+    expect(html).not.toContain("Answer options");
+  });
+});
+
+describe("8.1 Data minimisation, retention and deletion", () => {
+  it("shows the three questions with their Guidance but no 'Answer options'", () => {
+    const html = render("H1", pageWithRecords()).replace(/<!-- -->/g, "");
+    expect(html).toContain("Why is this data necessary?");
+    expect(html).toContain("Deletion or disposal method");
+    expect(html).toContain(">Guidance<");
+    expect(html).not.toContain("Answer options");
+  });
+});
+
+describe("8.2 Data quality", () => {
+  it("shows the three questions without 'Answer options'", () => {
+    const html = render("H2", pageWithRecords()).replace(/<!-- -->/g, "");
+    expect(html).toContain("How is quality ensured?");
+    expect(html).not.toContain("Answer options");
+  });
+});
+
+describe("8.3 Data security", () => {
+  it("shows the questions without 'Answer options'", () => {
+    const yes = (v: string) => ({ value: v, state: "ANSWERED" as const, rationale: null, revision: 1, editorName: "A", lastEditedAt: "2026-11-07T10:00:00.000Z" });
+    const p = pageStub({ fields: { "H.sec.dr|": yes("YES"), "H.sec.audit|": yes("YES") } });
+    const html = render("H3", p).replace(/<!-- -->/g, "");
+    expect(html).toContain("Security measures");
+    expect(html).toContain("Audit logging");
+    expect(html).toContain("What is logged");
+    expect(html).not.toContain("Answer options");
+  });
+});

@@ -98,14 +98,17 @@ export const STAGE_H: StageDef = {
       summary: "Why the data is needed and how long it is kept.",
       items: [
         longtext("H.min.necessary", "Why is this data necessary?", {
+          noAnswerOptions: true,
           sourceText: "For each category of personal data, explain why it is needed for the stated purpose. Could the purpose be achieved using less data?",
           help: { essential: true, inline: "For each category of personal data, explain why it is needed. Could the purpose be achieved using less data?" },
         }),
         longtext("H.min.retention", "Retention period", {
+          noAnswerOptions: true,
           sourceText: "State how long the data will be kept. Refer to the relevant law or internal policy, where applicable. If no retention period has been defined, explain why and provide an estimate.",
           help: { essential: true, inline: "State how long the data will be kept and the law or policy you rely on. If none is defined, explain why and give an estimate." },
         }),
         longtext("H.min.deletion", "Deletion or disposal method", {
+          noAnswerOptions: true,
           sourceText: "Explain how and when the data will be deleted, anonymised or otherwise securely disposed of. Can individual records be deleted if required? Describe any limitations.",
           help: { essential: true, inline: "How and when is data deleted or anonymised? Can single records be deleted? Any limitations?" },
         }),
@@ -120,9 +123,9 @@ export const STAGE_H: StageDef = {
         explain: "Explain how you ensure that each type of personal data is accurate, relevant and up to date. Describe how the data is checked, how errors are corrected, and who is responsible for maintaining its quality.",
       },
       items: [
-        longtext("H.quality.requirements", "Quality requirements: what makes this data accurate and fit for its intended purpose?"),
-        longtext("H.quality.assurance", "How is quality ensured?"),
-        longtext("H.quality.checks", "What checks or processes are used to verify the data and correct errors?"),
+        longtext("H.quality.requirements", "Quality requirements: what makes this data accurate and fit for its intended purpose?", { noAnswerOptions: true }),
+        longtext("H.quality.assurance", "How is quality ensured?", { noAnswerOptions: true }),
+        longtext("H.quality.checks", "What checks or processes are used to verify the data and correct errors?", { noAnswerOptions: true }),
       ],
     },
     {
@@ -133,22 +136,27 @@ export const STAGE_H: StageDef = {
       covers: ["H.sec.audit.example"],
       items: [
         longtext("H.sec.location", "Data location", {
+          noAnswerOptions: true,
           sourceText: "Identify the systems or assets where the personal data is stored or processed. Include the asset name from the information assets register and the relevant service-desk link.",
           help: { inline: "Name the systems or assets. Add an optional reference or link to where they are recorded; there is no integration." },
         }),
         longtext("H.sec.measures", "Security measures", {
+          noAnswerOptions: true,
           sourceText: "Describe the technical and organisational measures used to protect the data. For example, explain how access is restricted, whether the data is encrypted, and whether multi-factor authentication (MFA) is required.",
         }),
-        yesno("H.sec.dr", "Disaster recovery: is there a disaster recovery or business continuity plan covering the systems that process this data?"),
+        yesno("H.sec.dr", "Disaster recovery: is there a disaster recovery or business continuity plan covering the systems that process this data?", { noAnswerOptions: true }),
         longtext("H.sec.dr.description", "Briefly describe the plan and give a link to the documentation", {
           added: true,
+          noAnswerOptions: true,
           activeWhen: { f: "H.sec.dr", eq: "YES" },
         }),
         yesno("H.sec.audit", "Audit logging: is access to the data logged?", {
+          noAnswerOptions: true,
           help: { example: "Illustration only: yes — all access logged, retained 12 months, forwarded to a central monitoring system." },
         }),
         longtext("H.sec.audit.description", "What is logged, how long are logs retained, and are they sent to central monitoring?", {
           added: true,
+          noAnswerOptions: true,
           activeWhen: { f: "H.sec.audit", eq: "YES" },
         }),
       ],

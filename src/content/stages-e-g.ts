@@ -370,12 +370,12 @@ export const STAGE_E: StageDef = {
           "Recipients",
           "Recipient",
           [
-            entity("E.share.name", "Recipient name", "PARTY"),
-            entities("E.share.categories", "Personal data category", "DATA_CATEGORY"),
-            text("E.share.method", "Transfer method (e.g. API, e-mail, shared system)"),
-            text("E.share.location", "Data location (country / region)"),
-            yesno("E.share.agreement", "Agreement in place?"),
-            link("E.share.agreementRef", "Agreement reference (link in the internal repository, or draft details)"),
+            entity("E.share.name", "Recipient name", "PARTY", { noAnswerOptions: true }),
+            entities("E.share.categories", "Personal data category", "DATA_CATEGORY", { noAnswerOptions: true }),
+            text("E.share.method", "Transfer method (e.g. API, e-mail, shared system)", { noAnswerOptions: true }),
+            text("E.share.location", "Data location (country / region)", { noAnswerOptions: true }),
+            yesno("E.share.agreement", "Agreement in place?", { noAnswerOptions: true }),
+            link("E.share.agreementRef", "Agreement reference (link in the internal repository, or draft details)", { noAnswerOptions: true }),
           ],
           {
             titleField: "E.share.name",
@@ -416,15 +416,15 @@ export const STAGE_F: StageDef = {
       activeWhen: AI_ACTIVE,
       covers: ["F.role.example", "F.io.example"],
       items: [
-        longtext("F.type", "AI type", {
+        longtext("F.type", "AI type", { noAnswerOptions: true,
           sourceText: "What type of AI or AI-based system is used? For example, a predictive model, a large language model (LLM), a generative AI tool or a scoring model.",
           help: { essential: true, inline: "What type of AI or AI-based system is used?" },
         }),
-        longtext("F.purpose", "Purpose", {
+        longtext("F.purpose", "Purpose", { noAnswerOptions: true,
           sourceText: "What does the AI system do, and why is it used instead of, or alongside, a non-AI approach?",
           help: { essential: true, inline: "What does the AI system do, and why is it used instead of, or alongside, a non-AI approach?" },
         }),
-        longtext("F.role", "Role in the process", {
+        longtext("F.role", "Role in the process", { noAnswerOptions: true,
           sourceText:
             "Explain how the AI system is used in the process. Does it provide recommendations to a human, or does it make decisions without human intervention?",
           help: {
@@ -432,12 +432,13 @@ export const STAGE_F: StageDef = {
             example: "Illustration only: a scoring model suggests a decision; a human officer makes the final call.",
           },
         }),
-        longtext("F.io", "Data inputs", {
+        longtext("F.io", "Data inputs", { noAnswerOptions: true,
           sourceText: "What personal data does the AI system use as input, and what information or results does it produce as output?",
           help: { essential: true, inline: "What personal data does the AI system use as input?", example: "Illustration only: input: transaction history, income data." },
         }),
         longtext("F.io.outputs", "Data outputs", {
           added: true,
+          noAnswerOptions: true,
           help: { essential: true, inline: "What information or results does it produce as output?", example: "Illustration only: output: a risk score." },
         }),
       ],
@@ -526,17 +527,20 @@ export const STAGE_G: StageDef = {
           "G.internal.status",
           "Does the processing comply with the relevant internal policies and requirements?",
           [opt("YES", "Yes"), opt("PARTIAL", "Partially"), opt("NO", "No")],
-          { help: { essential: true, inline: "If Yes, refer to the policy. If Partially or No, explain what is missing and what actions are planned." } },
+          { noAnswerOptions: true, help: { essential: true, inline: "If Yes, refer to the policy. If Partially or No, explain what is missing and what actions are planned." } },
         ),
         link("G.internal.policyRef", "Policy reference", {
           optional: false,
+          noAnswerOptions: true,
           activeWhen: { f: "G.internal.status", eq: "YES" },
         }),
         longtext("G.internal.gaps", "What is missing?", {
+          noAnswerOptions: true,
           activeWhen: { f: "G.internal.status", ne: "YES" },
         }),
         longtext("G.internal.actions", "What actions are planned?", {
           added: true,
+          noAnswerOptions: true,
           activeWhen: { f: "G.internal.status", ne: "YES" },
         }),
       ],
@@ -552,14 +556,15 @@ export const STAGE_G: StageDef = {
         yesno(
           "G.external.status",
           "Does the processing need to comply with any external regulations, industry standards or codes of conduct?",
+          { noAnswerOptions: true },
         ),
         collection(
           "G.external.list",
           "Applicable requirements",
           "Requirement",
           [
-            text("G.external.requirement", "Applicable requirement", { added: true }),
-            longtext("G.external.how", "How is it addressed?", { added: true }),
+            text("G.external.requirement", "Applicable requirement", { added: true, noAnswerOptions: true }),
+            longtext("G.external.how", "How is it addressed?", { added: true, noAnswerOptions: true }),
           ],
           {
             titleField: "G.external.requirement",
