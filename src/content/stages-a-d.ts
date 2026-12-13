@@ -360,7 +360,7 @@ export const STAGE_C: StageDef = {
           "C.q3",
           "Will the processing involve new technologies or apply existing technologies in a new way? (e.g., deploying machine learning to assess creditworthiness or insurance risk in place of or alongside traditional scoring methods, using generative AI to process personal data in ways not previously assessed, applying facial recognition in a new context)",
         ),
-        longtext("C.q3.rationale", "Rationale"),
+        longtext("C.q3.rationale", "Rationale", { noAnswerOptions: true }),
       ],
     },
     {
@@ -385,7 +385,7 @@ export const STAGE_C: StageDef = {
           optional: true,
         }),
         yesno("C.q4.largeScale", "Part 2: Is it large-scale?", { added: true, optional: true }),
-        longtext("C.q4.rationale", "Rationale"),
+        longtext("C.q4.rationale", "Rationale", { noAnswerOptions: true }),
       ],
     },
     {
@@ -413,7 +413,7 @@ export const STAGE_C: StageDef = {
           "Q5. Will the processing involve the personal data of 10 000 or more individuals and potentially create one or more of the following risks?",
           { help: { inline: "Your confirmed answer for question 5 as a whole. Suggested answers from the sub-questions arrive in Stage 3." } },
         ),
-        longtext("C.q5.rationale", "Rationale for question 5"),
+        longtext("C.q5.rationale", "Rationale for question 5", { noAnswerOptions: true }),
         info("C.q5.table", "q5table", { added: true }),
         info("C.q5.h1", "text", { title: "5.1 – Financial data", added: true }),
         yesno("C.q5.s1", "5.1 Processing may lead to exposure to financial data", {
@@ -427,7 +427,7 @@ export const STAGE_C: StageDef = {
           help: quantityHelp,
           activeWhen: { not: { f: "C.q5.s1", eq: "NO" } },
         }),
-        longtext("C.q5.s1.rationale", "Rationale"),
+        longtext("C.q5.s1.rationale", "Rationale", { noAnswerOptions: true }),
         info("C.q5.h2", "text", { title: "5.2 – Identity theft or fraud", added: true }),
         yesno("C.q5.s2", "5.2 Processing could enable identity theft or fraud if compromised", {
           help: {
@@ -442,7 +442,7 @@ export const STAGE_C: StageDef = {
           help: quantityHelp,
           activeWhen: { not: { f: "C.q5.s2", eq: "NO" } },
         }),
-        longtext("C.q5.s2.rationale", "Rationale"),
+        longtext("C.q5.s2.rationale", "Rationale", { noAnswerOptions: true }),
         info("C.q5.h3", "text", { title: "5.3 – Risk to property", added: true }),
         yesno(
           "C.q5.s3",
@@ -460,7 +460,7 @@ export const STAGE_C: StageDef = {
           help: quantityHelp,
           activeWhen: { not: { f: "C.q5.s3", eq: "NO" } },
         }),
-        longtext("C.q5.s3.rationale", "Rationale"),
+        longtext("C.q5.s3.rationale", "Rationale", { noAnswerOptions: true }),
         info("C.q5.h4", "text", { title: "5.4 – Discriminatory outcomes", added: true }),
         yesno("C.q5.s4", "5.4 Processing may lead to discriminatory outcomes", {
           help: {
@@ -475,7 +475,7 @@ export const STAGE_C: StageDef = {
           help: quantityHelp,
           activeWhen: { not: { f: "C.q5.s4", eq: "NO" } },
         }),
-        longtext("C.q5.s4.rationale", "Rationale"),
+        longtext("C.q5.s4.rationale", "Rationale", { noAnswerOptions: true }),
         info("C.q5.h5", "text", { title: "5.5 – Vulnerable data subjects", added: true }),
         yesno("C.q5.s5", "5.5 Processing involves personal data of vulnerable data subjects", {
           help: { example: "Illustration only: service provision for children and elderly individuals." },
@@ -489,7 +489,7 @@ export const STAGE_C: StageDef = {
             activeWhen: { not: { f: "C.q5.s5", eq: "NO" } },
           },
         ),
-        longtext("C.q5.s5.rationale", "Rationale"),
+        longtext("C.q5.s5.rationale", "Rationale", { noAnswerOptions: true }),
         info("C.q5.h6", "text", { title: "5.6 – Real-time tracking", added: true }),
         yesno(
           "C.q5.s6",
@@ -508,7 +508,7 @@ export const STAGE_C: StageDef = {
           help: quantityHelp,
           activeWhen: { not: { f: "C.q5.s6", eq: "NO" } },
         }),
-        longtext("C.q5.s6.rationale", "Rationale"),
+        longtext("C.q5.s6.rationale", "Rationale", { noAnswerOptions: true }),
       ],
     },
     {
@@ -527,7 +527,7 @@ export const STAGE_C: StageDef = {
           "C.q6",
           "6. Will the processing involve any other personal data relating to 50 000 or more individuals not already covered by questions above?",
         ),
-        longtext("C.q6.rationale", "Rationale"),
+        longtext("C.q6.rationale", "Rationale", { noAnswerOptions: true }),
       ],
     },
     {
@@ -547,7 +547,7 @@ export const STAGE_C: StageDef = {
           "C.q7",
           "7. Will the data be shared with or accessible by a third party outside of the EU/EEA? (This includes onward transfer to sub-processors, cloud providers, support teams, or group companies located outside the EU/EEA. A Yes here triggers a Transfer Impact Assessment (TIA), which is separate from and additional to any DPIA obligation)",
         ),
-        longtext("C.q7.rationale", "Rationale"),
+        longtext("C.q7.rationale", "Rationale", { noAnswerOptions: true }),
       ],
     },
     {

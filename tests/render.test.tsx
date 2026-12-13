@@ -533,8 +533,40 @@ describe("3.3 Screening question 2: only the main question remains", () => {
     expect(html).toContain(">Yes<");
     expect(html).toContain("Worked out with the template"); // the suggestion box is unchanged
   });
-  it("other screening questions are unchanged: question 3 (3.4) keeps its two 'Answer options' (question and rationale)", () => {
-    expect(countOf(render("C3", pageStub()).replace(/<!-- -->/g, ""), "Answer options")).toBe(2);
+  it("every screening question page (3.2 to 3.8) has no 'Answer options' under any Rationale", () => {
+    for (const sub of ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]) {
+      const html = render(sub, pageStub()).replace(/<!-- -->/g, "");
+      let from = 0;
+      let boxes = 0;
+      while (true) {
+        const at = html.indexOf(">Rationale", from);
+        if (at < 0) break;
+        boxes++;
+        // from this Rationale label up to the next question label or the end of the form, no 'Answer options' control may appear
+        const next = html.indexOf(">Rationale", at + 1);
+        const slice = html.slice(at, next < 0 ? undefined : next);
+        const beforeNextQuestion = slice.split(/<legend|<label class="font-semibold|<h3/)[0];
+        expect(beforeNextQuestion, `${sub} rationale ${boxes}`).not.toContain("Answer options");
+        from = at + 1;
+      }
+      expect(boxes, sub).toBeGreaterThan(0);
+    }
+  });
+  it("every screening-question Rationale field is defined without an Answer options control", () => {
+    const ids = [...fieldIndex.keys()].filter((id) => /^C\.q[1-7](\.s[1-6])?\.rationale$/.test(id));
+    expect(ids.length).toBe(13); // q1 to q7 plus the six Q5 sub-questions
+    for (const id of ids) expect(fieldIndex.get(id)!.def.noAnswerOptions, id).toBe(true);
+  });
+  it("the main questions keep their 'Answer options' control (3.4 and 3.7 have exactly one)", () => {
+    expect(countOf(render("C3", pageStub()).replace(/<!-- -->/g, ""), "Answer options")).toBe(1);
+    expect(countOf(render("C6", pageStub()).replace(/<!-- -->/g, ""), "Answer options")).toBe(1);
+  });
+  it("the Rationale fields themselves remain, as do the Yes/No answers", () => {
+    for (const sub of ["C3", "C4", "C5", "C6", "C7"]) {
+      const html = render(sub, pageStub()).replace(/<!-- -->/g, "");
+      expect(html, sub).toContain(">Rationale");
+      expect(html, sub).toContain(">Yes<");
+    }
   });
   it("the suggestion box on 3.3 no longer lists the part answers or the rules footnote, while other questions keep them", () => {
     const c2 = render("C2", pageStub()).replace(/<!-- -->/g, "");
