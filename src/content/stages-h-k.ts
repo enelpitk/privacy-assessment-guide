@@ -70,6 +70,7 @@ function rowFields(prefix: "H.p" | "H.r", r: Row & { conditional?: string }): It
     });
   }
   const measures: FieldDef = field(id, r.statement, "longtext", {
+    noAnswerOptions: true,
     help: {
       essential: true,
       inline: r.keyQuestion,
@@ -81,9 +82,12 @@ function rowFields(prefix: "H.p" | "H.r", r: Row & { conditional?: string }): It
   });
   const status: FieldDef = choice(statusId, "Implementation status", STATUS_OPTIONS, {
     added: true,
+    // The two conditional rows keep their "Answer options": that is where "Not applicable" is chosen.
+    noAnswerOptions: !conditionalRow,
     allowNA: conditionalRow,
   });
-  return [measures, status];
+  // 8.4 and 8.5 start each topic with the implementation status, then the free-text measures.
+  return [status, measures];
 }
 
 export const STAGE_H: StageDef = {

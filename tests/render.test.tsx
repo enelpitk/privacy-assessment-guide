@@ -800,3 +800,36 @@ describe("8.3 Data security", () => {
     expect(html).not.toContain("Answer options");
   });
 });
+
+describe("8.4 and 8.5 have no 'Answer options' except where 'Not applicable' is chosen", () => {
+  it("8.4 (Article 5 principles) has none", () => {
+    const html = render("H4", pageWithRecords()).replace(/<!-- -->/g, "");
+    expect(html).toContain("Implementation status");
+    expect(html).not.toContain("Answer options");
+  });
+  it("8.4 starts each principle with the implementation status, then the free-text measures", () => {
+    const html = render("H4", pageWithRecords()).replace(/<!-- -->/g, "");
+    const status = html.indexOf("Implementation status");
+    const measures = html.indexOf("Fairness — processing must not disadvantage");
+    expect(status).toBeGreaterThan(-1);
+    expect(measures).toBeGreaterThan(-1);
+    // the first topic: its status control comes before its measures label and text box
+    expect(status).toBeLessThan(measures);
+    expect(status).toBeLessThan(html.indexOf("<textarea"));
+  });
+  it("8.5 also starts each right with the implementation status, then the free-text measures", () => {
+    const html = render("H5", pageWithRecords()).replace(/<!-- -->/g, "");
+    const status = html.indexOf("Implementation status");
+    const measures = html.indexOf("Right to be informed");
+    expect(measures).toBeGreaterThan(-1);
+    expect(status).toBeLessThan(measures);
+    expect(status).toBeLessThan(html.indexOf("<textarea"));
+  });
+  it("8.5 (data subject rights) keeps it only on the two conditional rights' status", () => {
+    const html = render("H5", pageWithRecords()).replace(/<!-- -->/g, "");
+    expect(html).toContain("Implementation status");
+    const labels = html.match(/Answer options for [^<]*/g) ?? [];
+    expect(labels).toHaveLength(2);
+    expect(labels.every((l) => l.includes("Implementation status"))).toBe(true);
+  });
+});
