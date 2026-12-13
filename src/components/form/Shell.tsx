@@ -246,7 +246,9 @@ function SideNav({ current, visibility }: { current: string | null; visibility: 
                           {!r.active
                             ? "n/a"
                             : r.required === 0
-                              ? "—"
+                              ? s.id === "C9" && page.assessment.screeningStatus === "DECIDED"
+                                ? "Done" // 3.10 has no questions; it is done once the DPO's screening decision is recorded
+                                : "—"
                               : r.gaps.length === 0
                                 ? "Done"
                                 : `${r.gaps.length} open`}

@@ -4,7 +4,6 @@ import { fieldIndex } from "@/content";
 import { canEditField } from "@/domain/permissions";
 import {
   Q_LABEL,
-  SCREENING_RULES,
   evaluateScreening,
   type QId,
   type Tri,
@@ -13,15 +12,6 @@ import { useStoreCtx, useStoreRev } from "./context";
 import { useModel } from "./useModel";
 
 const triText = (t: Tri) => (t === "YES" ? "Yes" : t === "NO" ? "No" : "Unresolved");
-
-function RulesNote() {
-  return (
-    <p className="help-text">
-      Worked out with the template’s screening rules ({SCREENING_RULES.version}). These are this organisation’s template rules, not statutory thresholds, and the result is an
-      indication for the DPO to review.
-    </p>
-  );
-}
 
 /** Explainable suggestion for one screening question. Never applied without the user's confirmation. */
 export function SuggestionBlock({ qid }: { qid: QId }) {
@@ -214,7 +204,6 @@ export function ScreeningOutcomes() {
         </table>
       </details>
 
-      <RulesNote />
       <p className="help-text">
         DPO review is mandatory for every assessment, including one that stops after the pre-assessment. Recording the DPO’s screening decision arrives in a later stage. The
         DPO can require a full DPIA whatever the screening shows.

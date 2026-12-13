@@ -98,7 +98,9 @@ export function SubsectionForm({ subsectionId }: { subsectionId: string }) {
         ) : null}
         {!canStructure.ok && !screeningLocked ? (
           <p className="mt-3 max-w-prose2 rounded-md border border-slate-300 bg-slate-100 p-2 text-sm" role="status">
-            You can read this section but not edit it. {canStructure.reason}
+            {sub.id === "C9"
+              ? "This section only shows the DPO screening decision. The decision is recorded on the Review and decisions page, not here."
+              : `You can read this section but not edit it. ${canStructure.reason}`}
           </p>
         ) : null}
         {hiddenCount > 0 ? (
