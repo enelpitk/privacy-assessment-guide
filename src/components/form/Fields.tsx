@@ -178,12 +178,12 @@ export function FieldBlock({
   const isGroup = def.type === "yesno" || def.type === "choice" || def.type === "multi";
 
   const labelEl = isGroup ? (
-    <legend className="label">
+    <legend className={def.srOnlyLabel ? "sr-only" : "label"}>
       {def.label}
       {def.optional ? <span className="ml-2 text-xs font-normal text-ink-soft">(optional)</span> : null}
     </legend>
   ) : (
-    <label htmlFor={inputId} className="label">
+    <label htmlFor={inputId} className={def.srOnlyLabel ? "sr-only" : "label"}>
       {def.label}
       {def.optional ? <span className="ml-2 text-xs font-normal text-ink-soft">(optional)</span> : null}
     </label>

@@ -807,23 +807,29 @@ describe("8.4 and 8.5 have no 'Answer options' except where 'Not applicable' is 
     expect(html).toContain("Implementation status");
     expect(html).not.toContain("Answer options");
   });
-  it("8.4 starts each principle with the implementation status, then the free-text measures", () => {
+  it("8.4 shows each principle as: heading, Guidance, Implementation status, then the free-text box", () => {
     const html = render("H4", pageWithRecords()).replace(/<!-- -->/g, "");
-    const status = html.indexOf("Implementation status");
-    const measures = html.indexOf("Fairness — processing must not disadvantage");
-    expect(status).toBeGreaterThan(-1);
-    expect(measures).toBeGreaterThan(-1);
-    // the first topic: its status control comes before its measures label and text box
-    expect(status).toBeLessThan(measures);
-    expect(status).toBeLessThan(html.indexOf("<textarea"));
+    const heading = html.indexOf(">Fairness — processing must not disadvantage or mislead data subjects<");
+    const guidance = html.indexOf(">Guidance<", heading);
+    const status = html.indexOf("Implementation status", heading);
+    const box = html.indexOf("<textarea", heading);
+    expect(heading).toBeGreaterThan(-1);
+    expect(heading).toBeLessThan(guidance);
+    expect(guidance).toBeLessThan(status);
+    expect(status).toBeLessThan(box);
+    // the heading is not repeated as a visible label above the text box
+    expect(html).toContain('class="sr-only">Fairness — processing must not disadvantage or mislead data subjects');
   });
-  it("8.5 also starts each right with the implementation status, then the free-text measures", () => {
+  it("8.5 shows each right as: heading, Guidance, Implementation status, then the free-text box", () => {
     const html = render("H5", pageWithRecords()).replace(/<!-- -->/g, "");
-    const status = html.indexOf("Implementation status");
-    const measures = html.indexOf("Right to be informed");
-    expect(measures).toBeGreaterThan(-1);
-    expect(status).toBeLessThan(measures);
-    expect(status).toBeLessThan(html.indexOf("<textarea"));
+    const heading = html.indexOf(">Right to be informed<");
+    const guidance = html.indexOf(">Guidance<", heading);
+    const status = html.indexOf("Implementation status", heading);
+    const box = html.indexOf("<textarea", heading);
+    expect(heading).toBeGreaterThan(-1);
+    expect(heading).toBeLessThan(guidance);
+    expect(guidance).toBeLessThan(status);
+    expect(status).toBeLessThan(box);
   });
   it("8.5 (data subject rights) keeps it only on the two conditional rights' status", () => {
     const html = render("H5", pageWithRecords()).replace(/<!-- -->/g, "");

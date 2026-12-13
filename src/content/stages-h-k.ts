@@ -69,13 +69,21 @@ function rowFields(prefix: "H.p" | "H.r", r: Row & { conditional?: string }): It
       text: "No processing purpose currently lists consent as its lawful basis. If this right does not apply, mark it not applicable and explain why.",
     });
   }
+  // The topic heading, its key question and its Guidance are shown by a heading block above the status;
+  // the free-text field below keeps its label for screen readers only.
+  const heading = info(`${id}.heading`, "text", {
+    title: r.statement,
+    body: r.keyQuestion,
+    guidance: {
+      example: `Illustration only: ${r.example}`,
+      sourceText: `${r.statement}. ${r.keyQuestion} (Supporting measures in place)`,
+    },
+    added: true,
+  });
   const measures: FieldDef = field(id, r.statement, "longtext", {
     noAnswerOptions: true,
-    help: {
-      essential: true,
-      inline: r.keyQuestion,
-      example: `Illustration only: ${r.example}`,
-    },
+    noGuidance: true,
+    srOnlyLabel: true,
     hints,
     activeWhen: conditionalRow ? { not: { f: statusId, stateIn: ["NOT_APPLICABLE"] } } : undefined,
     sourceText: `${r.statement}. ${r.keyQuestion} (Supporting measures in place)`,
@@ -86,8 +94,8 @@ function rowFields(prefix: "H.p" | "H.r", r: Row & { conditional?: string }): It
     noAnswerOptions: !conditionalRow,
     allowNA: conditionalRow,
   });
-  // 8.4 and 8.5 start each topic with the implementation status, then the free-text measures.
-  return [status, measures];
+  // 8.4 and 8.5: topic heading with Guidance, then the implementation status, then the free-text measures.
+  return [heading, status, measures];
 }
 
 export const STAGE_H: StageDef = {

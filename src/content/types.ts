@@ -88,6 +88,8 @@ export interface FieldDef {
   noGuidance?: boolean;
   /** Form only: show just the Guidance disclosure (no label, no input box). Stored data and exports are unchanged. */
   noInput?: boolean;
+  /** The label stays for screen readers but is not shown (the heading above the field already names it). */
+  srOnlyLabel?: boolean;
   /** A subsection-level "Not sure – I need help" request. Active (true) means unresolved. */
   helpRequest?: boolean;
   /** Hide the suggestion list in the entity picker. */
@@ -147,6 +149,8 @@ export interface InfoDef {
   block: InfoBlock;
   title?: string;
   body?: string;
+  /** For block "text": a collapsed "Guidance" under the heading. */
+  guidance?: { example?: string; sourceText?: string };
   covers?: string[];
   activeWhen?: Cond;
   added?: boolean;

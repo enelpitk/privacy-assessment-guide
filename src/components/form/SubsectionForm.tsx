@@ -448,6 +448,25 @@ function InfoView({ info }: { info: InfoDef }): ReactNode {
         <div>
           {info.title ? <h3 className="mt-2 text-base font-semibold">{info.title}</h3> : null}
           {info.body ? <p className={info.title ? "help-text mt-1 max-w-prose2" : ""}>{info.body}</p> : null}
+          {info.guidance ? (
+            <details className="mt-1 max-w-prose2 text-sm">
+              <summary className="w-fit cursor-pointer text-brand-700">Guidance</summary>
+              <div className="mt-1 space-y-2 border-l-2 border-slate-200 pl-3 text-ink-soft">
+                {info.guidance.example ? (
+                  <div>
+                    <p className="font-medium text-ink">Example (guidance, not your answer)</p>
+                    <p>{info.guidance.example}</p>
+                  </div>
+                ) : null}
+                {info.guidance.sourceText ? (
+                  <div>
+                    <p className="font-medium text-ink">Original template wording</p>
+                    <p>{info.guidance.sourceText}</p>
+                  </div>
+                ) : null}
+              </div>
+            </details>
+          ) : null}
         </div>
       );
     case "suggestion":
