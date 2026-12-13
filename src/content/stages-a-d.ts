@@ -625,16 +625,19 @@ export const STAGE_D: StageDef = {
       intro:
         "Until the screening logic arrives in Stage 3, all full-assessment sections are open for completion. Full-assessment sections will become active or inactive according to the screening decision.",
       items: [
-        longtext("D.scope.included", "What is included in this assessment?"),
+        longtext("D.scope.included", "What is included in this assessment?", { noAnswerOptions: true }),
         link(
           "D.scope.otherDpia",
           "If any part of the processing is covered by a separate DPIA, reference it here",
+          { noAnswerOptions: true },
         ),
         longtext(
           "D.scope.excluded",
           "Explain what has been excluded and why (if any part is covered by a separate DPIA)",
           {
             optional: true,
+            noAnswerOptions: true,
+            noGuidance: true,
             sourceText:
               "If any part of the processing is covered by a separate DPIA, reference it here and explain what has been excluded and why.",
           },

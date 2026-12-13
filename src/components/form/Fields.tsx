@@ -383,6 +383,7 @@ export function FieldBlock({
 // ------------------------------------------------------------------ pieces
 
 function HelpDetails({ def }: { def: FieldDef }) {
+  if (def.noGuidance) return null;
   const h = def.help;
   const inline = h && !h.essential ? h.inline : undefined;
   if (!inline && !h?.explain && !h?.include && !h?.example && !def.sourceText) return null;

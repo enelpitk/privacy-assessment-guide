@@ -627,3 +627,14 @@ describe("3.1 Screening inputs", () => {
     expect(h).toContain("Not sure — I need help — unresolved, not “No”");
   });
 });
+
+describe("4.1 Scope of this DPIA", () => {
+  it("shows no 'Answer options' and no 'Guidance' but keeps the three questions", () => {
+    const html = render("D1", pageStub()).replace(/<!-- -->/g, "");
+    expect(html).toContain("What is included in this assessment?");
+    expect(html).toContain("If any part of the processing is covered by a separate DPIA, reference it here");
+    expect(html).toContain("Explain what has been excluded and why");
+    expect(html).not.toContain("Answer options");
+    expect(html).not.toContain(">Guidance<");
+  });
+});

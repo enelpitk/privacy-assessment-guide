@@ -84,6 +84,8 @@ export interface FieldDef {
   hideInForm?: boolean;
   /** No "Answer options" control under this field (an existing unresolved state is still shown). */
   noAnswerOptions?: boolean;
+  /** No "Guidance" disclosure under this field (the wording stays in the content and exports). */
+  noGuidance?: boolean;
   /** A subsection-level "Not sure – I need help" request. Active (true) means unresolved. */
   helpRequest?: boolean;
   /** Hide the suggestion list in the entity picker. */
