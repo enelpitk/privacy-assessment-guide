@@ -422,7 +422,8 @@ describe("Stage 3: screening suggestions and outcomes", () => {
 
   it("3.6 does not show the Q5 question, its Rationale or Suggested answer, nor a count box under any sub-question", () => {
     const html = render("C5", pageStub()).replace(/<!-- -->/g, "");
-    expect(html).not.toContain("Q5. Will the processing");
+    // the wording is kept as plain introductory text, without answer controls
+    expect(html).toContain("Q5. Will the processing involve the personal data of 10 000 or more individuals");
     expect(html).not.toContain("Rationale for question 5");
     expect(html).not.toContain("Suggested answer");
     expect(html).not.toContain("Approximately how many");

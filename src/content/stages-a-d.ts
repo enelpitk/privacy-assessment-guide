@@ -417,6 +417,11 @@ export const STAGE_C: StageDef = {
           { optional: true, hideInForm: true },
         ),
         longtext("C.q5.rationale", "Rationale for question 5", { noAnswerOptions: true, optional: true, hideInForm: true }),
+        info("C.q5.intro", "text", {
+          title:
+            "Q5. Will the processing involve the personal data of 10 000 or more individuals and potentially create one or more of the following risks?",
+          added: true,
+        }),
         info("C.q5.table", "q5table", { added: true }),
         info("C.q5.h1", "text", { title: "5.1 – Financial data", added: true }),
         yesno("C.q5.s1", "5.1 Processing may lead to exposure to financial data", {
