@@ -134,7 +134,7 @@ export function FieldBlock({
   const essentialId = def.help?.essential && def.help.inline ? helpId : undefined;
   const hints = (def.hints ?? []).filter((h) => evaluate(h.when, evalCtx, recordId));
 
-  if (def.hidden) return null;
+  if (def.hidden || def.hideInForm) return null;
   if (def.helpRequest) {
     return (
       <div>
@@ -349,7 +349,7 @@ export function FieldBlock({
         </p>
       ))}
 
-      {mode === "field" ? (
+      {mode === "field" && !def.noAnswerOptions ? (
         <StatePanel def={def} f={f} state={state} disabled={disabled} recordId={recordId} />
       ) : (
         <StateNotice def={def} f={f} state={state} disabled={disabled} recordId={recordId} />

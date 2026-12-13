@@ -1,6 +1,6 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { SUBSECTIONS, collectionIndex } from "@/content";
+import { SUBSECTIONS, collectionIndex, fieldIndex } from "@/content";
 import { StoreCtx } from "@/components/form/context";
 import { CollabProvider } from "@/components/form/collab";
 import { AssessmentStore } from "@/components/form/store";
@@ -485,5 +485,59 @@ describe("Stage 3: risk register", () => {
   it("shows the consultation prompt in the supervisory authority section only for current residual HIGH", () => {
     expect(render("K3", page()).replace(/<!-- -->/g, "")).toContain("For the DPO and owner to consider");
     expect(render("K3", pageStub())).toContain("A high inherent score alone does not trigger this question");
+  });
+});
+
+describe("3.3 Screening question 2: only the main question remains", () => {
+  const f = (value: unknown) => ({ value, state: "ANSWERED" as const, rationale: null, revision: 1, editorName: "A", lastEditedAt: "2026-11-07T10:00:00.000Z" });
+  const countOf = (html: string, text: string) => (html.match(new RegExp(`>${text}<`, "g")) ?? []).length;
+
+  it("does not show Part 1, Part 2 or Part 3, and keeps the main question with Yes/No, one 'Answer options' and the Rationale", () => {
+    const html = render("C2", pageStub()).replace(/<!-- -->/g, "");
+    expect(html).not.toContain("Part 1");
+    expect(html).not.toContain("Part 2");
+    expect(html).not.toContain("Part 3");
+    expect(html).not.toContain("Is the evaluation or scoring systematic and extensive?");
+    expect(html).toContain("Will you conduct systematic and extensive evaluations or scoring");
+    expect(html).toContain(">Yes<");
+    expect(html).toContain(">No<");
+    expect(countOf(html, "Answer options")).toBe(1); // under the main question only
+    expect(html).toContain(">Rationale<");
+    expect(html.indexOf("Answer options")).toBeLessThan(html.indexOf(">Rationale<")); // none after the Rationale
+    expect(html.slice(html.indexOf(">Rationale<"))).not.toContain("Answer options");
+  });
+  it("the explanation no longer refers to helper questions that are not shown", () => {
+    expect(render("C2", pageStub())).not.toContain("helper questions");
+  });
+  it("saved part answers are kept and still feed the suggestion, even though the parts are not shown", () => {
+    const p = pageStub({ fields: { "C.q2.systematic|": f("YES"), "C.q2.automated|": f("YES"), "C.q2.significant|": f("YES") } });
+    const html = render("C2", p).replace(/<!-- -->/g, "");
+    expect(html).not.toContain("Part 1");
+    expect(html).toContain("Suggested answer");
+    expect(html).toContain("Yes"); // the three saved parts all apply
+  });
+  it("the part fields still exist in the content (stored, exported, in snapshots), only hidden in the form", () => {
+    for (const id of ["C.q2.systematic", "C.q2.automated", "C.q2.significant"]) {
+      const def = fieldIndex.get(id)!.def;
+      expect(def.hideInForm, id).toBe(true);
+      expect(def.hidden, id).toBeFalsy();
+    }
+    expect(fieldIndex.get("C.q2.rationale")!.def.noAnswerOptions).toBe(true);
+  });
+  it("other screening questions are unchanged: question 1 keeps its two 'Answer options' (question and rationale)", () => {
+    expect(countOf(render("C1", pageStub()).replace(/<!-- -->/g, ""), "Answer options")).toBe(2);
+  });
+  it("the suggestion box on 3.3 no longer lists the part answers or the rules footnote, while other questions keep them", () => {
+    const c2 = render("C2", pageStub()).replace(/<!-- -->/g, "");
+    expect(c2).toContain("Suggested answer");
+    expect(c2).toContain("All three parts must apply");
+    expect(c2).not.toContain("Your part answers");
+    expect(c2).not.toContain("Worked out with the template");
+    expect(c2).not.toContain("rules-1.0.0");
+    const c1 = render("C1", pageStub()).replace(/<!-- -->/g, "");
+    expect(c1).toContain("Worked out with the template");
+    const c4 = render("C4", pageStub()).replace(/<!-- -->/g, "");
+    expect(c4).toContain("Your part answers");
+    expect(c4).toContain("Worked out with the template");
   });
 });

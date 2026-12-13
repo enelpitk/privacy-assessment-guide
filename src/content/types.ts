@@ -80,6 +80,10 @@ export interface FieldDef {
   placeholder?: string;
   /** Stored and exported, but not shown in the questionnaire and never counted. */
   hidden?: boolean;
+  /** Not shown in the questionnaire form, but still stored, exported, shown in snapshots and used by the screening rules. */
+  hideInForm?: boolean;
+  /** No "Answer options" control under this field (an existing unresolved state is still shown). */
+  noAnswerOptions?: boolean;
   /** A subsection-level "Not sure – I need help" request. Active (true) means unresolved. */
   helpRequest?: boolean;
   /** Hide the suggestion list in the entity picker. */

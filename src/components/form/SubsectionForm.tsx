@@ -240,7 +240,7 @@ function Items({
       {items.map((it) => {
         if (!isItemActive(it, evalCtx, recordId)) return null;
         if (it.kind === "field") {
-          if (it.hidden) return null;
+          if (it.hidden || it.hideInForm) return null;
           return (
             <div key={`${it.id}|${recordId}`} className="max-w-prose2">
               <FieldBlock def={it} recordId={recordId} subsectionId={subsectionId} evalCtx={evalCtx} />

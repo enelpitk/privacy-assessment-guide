@@ -305,7 +305,7 @@ export const STAGE_C: StageDef = {
       covers: ["C.q2.example"],
       help: {
         explain:
-          "The question has several parts that must all apply: the evaluation is systematic and extensive, it is based on automated processing, and the result has legal consequences or a similarly significant impact on individuals. The three helper questions below let you answer each part; the original question stays the one you confirm.",
+          "The question has several parts that must all apply: the evaluation is systematic and extensive, it is based on automated processing, and the result has legal consequences or a similarly significant impact on individuals. You answer the question as a whole.",
         example:
           "Illustration only: automated credit scoring, HR ranking algorithms, automated assessment of insurance risk, fraud risk profiling.",
       },
@@ -316,20 +316,23 @@ export const STAGE_C: StageDef = {
           "C.q2",
           "Will you conduct systematic and extensive evaluations or scoring, including profiling of individuals which are based on automated processing, where this evaluation or prediction results in legal consequences or has a similarly significant impact on them? (e.g., automated credit scoring, HR ranking algorithms, automated assessment of insurance risk, fraud risk profiling)",
         ),
+        // The three part questions are no longer shown; their wording and any saved answers are kept (hideInForm).
         yesno("C.q2.systematic", "Part 1: Is the evaluation or scoring systematic and extensive?", {
           added: true,
           optional: true,
+          hideInForm: true,
         }),
         yesno("C.q2.automated", "Part 2: Is it based on automated processing?", {
           added: true,
           optional: true,
+          hideInForm: true,
         }),
         yesno(
           "C.q2.significant",
           "Part 3: Does the result have legal consequences or a similarly significant impact on individuals?",
-          { added: true, optional: true },
+          { added: true, optional: true, hideInForm: true },
         ),
-        longtext("C.q2.rationale", "Rationale"),
+        longtext("C.q2.rationale", "Rationale", { noAnswerOptions: true }),
       ],
     },
     {

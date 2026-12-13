@@ -34,6 +34,9 @@ export function SuggestionBlock({ qid }: { qid: QId }) {
   const perm = canEditField(page.actor, page.ctx, { id: q.fieldId, changeClass: "SUBSTANTIVE" }, loc.subsectionId);
   const definite = !q.noSuggestion && q.suggestion !== "UNRESOLVED";
   const confirmedHere = definite && q.confirmed === q.suggestion;
+  // 3.3 (question 2) no longer shows its part questions, so the list of part answers and the rules footnote are not shown there.
+  const plain = qid === "q2";
+  const basis = plain ? q.basis.filter((b) => !b.startsWith("Your part answers")) : q.basis;
 
   return (
     <div className="max-w-prose2 rounded-md border border-sky-300 bg-sky-50 p-3 text-sm" aria-label="Suggested answer">
@@ -42,7 +45,7 @@ export function SuggestionBlock({ qid }: { qid: QId }) {
         {q.noSuggestion ? "none for this question" : q.suggestion === "UNRESOLVED" ? "cannot be worked out yet" : triText(q.suggestion)}
       </p>
       <ul className="mt-1 list-disc space-y-0.5 pl-5 text-ink-soft">
-        {q.basis.map((b, i) => (
+        {basis.map((b, i) => (
           <li key={i}>{b}</li>
         ))}
       </ul>
@@ -63,7 +66,7 @@ export function SuggestionBlock({ qid }: { qid: QId }) {
           <strong>For DPO review:</strong> {f.replace(/^Q6_NOT_ALREADY_COVERED:\s*/, "")}
         </p>
       ))}
-      <RulesNote />
+      {plain ? null : <RulesNote />}
     </div>
   );
 }
