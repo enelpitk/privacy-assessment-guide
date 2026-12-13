@@ -350,6 +350,9 @@ function FullReviewCard({ gov }: { gov: GovernanceData }) {
       </select>
     </label>
   );
+  // Pre-assessment-only: there is no full review, so this is just the DPO's short opinion (and its amendments), not "Gate 2".
+  const preOnlyPath = s.path === "PRE_ONLY";
+  if (preOnlyPath && gov.opinions.length === 0) return null;
   if (!showFull && gov.opinions.filter((o) => o.currentVersion).length === 0) {
     return (
       <Card title="Gate 2: full-assessment review">
@@ -359,7 +362,7 @@ function FullReviewCard({ gov }: { gov: GovernanceData }) {
     );
   }
   return (
-    <Card title="Gate 2: full-assessment review">
+    <Card title={preOnlyPath ? "DPO opinion" : "Gate 2: full-assessment review"}>
       {roles.owner && showFull && draftish ? (
         <>
           <Blockers items={gov.fullBlockers} />

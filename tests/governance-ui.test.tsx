@@ -411,3 +411,29 @@ describe("the DPO's screening decision is pre-selected from the screening indica
     expect(checkedOption(h)).toContain("Proceed to full assessment");
   });
 });
+
+describe("pre-assessment-only path: no Gate 2", () => {
+  const state = { ...gov().state, lifecycle: "AWAITING_OWNER_DECISION" as const, screeningStatus: "DECIDED" as const, path: "PRE_ONLY" as const, latestOpinion: "NO_OBJECTIONS" as const };
+  const opinion = { id: "op1", kind: "SCREENING", dpoName: "Dana Whitfield", category: "NO_OBJECTIONS" as const, opinionText: "Little risk", recommendations: null, supersedesId: null, superseded: false, earlierScreeningCycle: false, versionNumber: "1.0", currentVersion: true, createdAt: "2026-11-08T10:00:00.000Z" };
+  it("calls the card 'DPO opinion' and keeps the opinion", () => {
+    const h = review("dpo", gov({ state, opinions: [opinion] }), { screeningStatus: "DECIDED", lifecycle: "AWAITING_OWNER_DECISION" });
+    expect(h).not.toContain("Gate 2");
+    expect(h).toContain("DPO opinion");
+    expect(h).toContain("Little risk");
+  });
+  it("the owner deciding on the DPO's opinion sees no Gate 2 and no full-review actions", () => {
+    const h = review("owner", gov({ state, opinions: [opinion] }), { screeningStatus: "DECIDED", lifecycle: "AWAITING_OWNER_DECISION" });
+    expect(h).not.toContain("Gate 2");
+    expect(h).not.toContain("Submit for full DPO review");
+    expect(h).not.toContain("Raise a blocking issue");
+    expect(h).toContain("Owner decision");
+  });
+  it("shows no card at all when there is no opinion", () => {
+    const h = review("dpo", gov({ state: { ...state, latestOpinion: null } }), { screeningStatus: "DECIDED", lifecycle: "AWAITING_OWNER_DECISION" });
+    expect(h).not.toContain("Gate 2");
+    expect(h).not.toContain("Not applicable: the screening ended");
+  });
+  it("the full path still shows Gate 2", () => {
+    expect(review("dpo", gov({ state: { ...state, path: "FULL" as const, latestOpinion: null } }), { screeningStatus: "DECIDED", lifecycle: "DRAFT" })).toContain("Gate 2");
+  });
+});
