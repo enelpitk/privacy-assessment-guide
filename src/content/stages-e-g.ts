@@ -90,7 +90,7 @@ export const STAGE_E: StageDef = {
           "Processing purposes",
           "Purpose",
           [
-            longtext("E.purpose.purpose", "What is the processing intended to achieve?", {
+            longtext("E.purpose.purpose", "What is the processing intended to achieve?", { noAnswerOptions: true,
               sourceText:
                 "Purpose — Explain what the processing is intended to achieve, why it is needed, and what would happen if it were not carried out. Describe the benefits for the organisation and for individuals.",
               help: {
@@ -100,10 +100,11 @@ export const STAGE_E: StageDef = {
                 example: "Illustration only: “To check each loan application against affordability rules before an offer is made.”",
               },
             }),
-            longtext("E.purpose.necessity", "Why is the processing needed?", { added: true }),
-            longtext("E.purpose.consequence", "What would happen if it were not carried out?", { added: true }),
-            longtext("E.purpose.benefits", "What are the benefits for the organisation and for individuals?", { added: true }),
+            longtext("E.purpose.necessity", "Why is the processing needed?", { added: true, noAnswerOptions: true }),
+            longtext("E.purpose.consequence", "What would happen if it were not carried out?", { added: true, noAnswerOptions: true }),
+            longtext("E.purpose.benefits", "What are the benefits for the organisation and for individuals?", { added: true, noAnswerOptions: true }),
             entities("E.purpose.subjects", "Data subject category", "DATA_SUBJECT", {
+              noAnswerOptions: true,
               sourceText: "Data subjects — Identify whose personal data is processed (e.g. customers, employees, job applicants or other individuals).",
               covers: ["E.purpose.subjects.example"],
               help: {
@@ -111,6 +112,7 @@ export const STAGE_E: StageDef = {
               },
             }),
             entities("E.purpose.categories", "Personal data category", "DATA_CATEGORY", {
+              noAnswerOptions: true,
               sourceText:
                 "Personal data category — List the specific personal data collected or used (e.g. name, email address, phone number or date of birth). Avoid broad terms such as “contact details”.",
               covers: ["E.purpose.categories.example"],
@@ -127,7 +129,7 @@ export const STAGE_E: StageDef = {
                   "If special category data or criminal offence data is processed, also complete the next subsection (special category and criminal offence data).",
               },
             }),
-            longtext("E.purpose.justification", "Justification", {
+            longtext("E.purpose.justification", "Justification", { noAnswerOptions: true,
               sourceText:
                 "Justification — Explain why the selected legal basis applies. Refer to the relevant law and section, assessment, or contract. For legitimate interest, reference the Legitimate Interest Assessment (LIA); for contract, specify the contract type.",
               help: {
@@ -136,7 +138,7 @@ export const STAGE_E: StageDef = {
                   "The relevant law and provision, assessment or contract you rely on. Identify the applicable law and provision for your jurisdiction. For legitimate interests, refer to the legitimate interest assessment; for contract, name the type of contract.",
               },
             }),
-            link("E.purpose.lia", "Reference to the legitimate interest assessment (LIA)", {
+            link("E.purpose.lia", "Reference to the legitimate interest assessment (LIA)", { noAnswerOptions: true,
               activeWhen: { f: "E.purpose.basis", includes: "f", scope: "record" },
               help: { inline: "Optional text or link; no integration." },
             }),

@@ -638,3 +638,23 @@ describe("4.1 Scope of this DPIA", () => {
     expect(html).not.toContain(">Guidance<");
   });
 });
+
+describe("4.2 Estimated launch date", () => {
+  it("shows the date question without 'Answer options'", () => {
+    const html = render("D2", pageStub()).replace(/<!-- -->/g, "");
+    expect(html).toContain("Estimated launch date of the processing");
+    expect(html).not.toContain("Answer options");
+  });
+});
+
+describe("5.1 Purposes, data and lawful basis", () => {
+  it("shows exactly one 'Answer options' per purpose, after the Lawful basis field", () => {
+    const html = render("E1", pageWithRecords()).replace(/<!-- -->/g, "");
+    const records = (html.match(/Lawful basis — Article 6\(1\) GDPR/g) ?? []).length;
+    expect(records).toBeGreaterThan(0);
+    expect((html.match(/Answer options/g) ?? []).length).toBe(records);
+    const at = html.indexOf("Answer options");
+    expect(html.indexOf("Lawful basis — Article 6(1) GDPR")).toBeLessThan(at);
+    expect(html.indexOf("Justification")).toBeGreaterThan(at);
+  });
+});

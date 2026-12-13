@@ -649,7 +649,7 @@ export const STAGE_D: StageDef = {
       stage: "D",
       title: "Estimated launch date",
       summary: "When the processing is expected to start.",
-      items: [date("D.launchDate", "Estimated launch date of the processing")],
+      items: [date("D.launchDate", "Estimated launch date of the processing", { noAnswerOptions: true })],
     },
   ],
 };
