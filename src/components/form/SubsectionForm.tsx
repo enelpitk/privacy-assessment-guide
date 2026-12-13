@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   STAGES,
   SUBSECTIONS,
@@ -25,7 +25,6 @@ import {
 } from "@/domain/model";
 import { IMPACT_SCALE, PROBABILITY_SCALE, riskCategory, riskScore } from "@/domain/risk";
 import { isEmptyValue } from "@/domain/validation";
-import { fieldKey } from "@/lib/types";
 import { useStoreCtx, useStoreRev } from "./context";
 import { FieldBlock, useFormat } from "./Fields";
 import { GovStatus } from "./Governance";
@@ -48,11 +47,6 @@ export function SubsectionForm({ subsectionId }: { subsectionId: string }) {
   const prev = idx > 0 ? order[idx - 1] : idx === -1 ? SUBSECTIONS[SUBSECTIONS.findIndex((s) => s.id === subsectionId) - 1] : undefined;
   const next = idx >= 0 ? order[idx + 1] : SUBSECTIONS[SUBSECTIONS.findIndex((s) => s.id === subsectionId) + 1];
 
-  const hiddenCount = useMemo(
-    () => (sub ? countHiddenAnswers(sub.items, model.ctx, model.records, "", store.fields) : 0),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sub, model],
-  );
   if (!sub) return <p>Unknown section.</p>;
   const stage = STAGES.find((s) => s.id === sub.stage)!;
   const active = isSubsectionActive(sub, model.ctx);
@@ -101,12 +95,6 @@ export function SubsectionForm({ subsectionId }: { subsectionId: string }) {
             {sub.id === "C9"
               ? "This section only shows the DPO screening decision. The decision is recorded on the Review and decisions page, not here."
               : `You can read this section but not edit it. ${canStructure.reason}`}
-          </p>
-        ) : null}
-        {hiddenCount > 0 ? (
-          <p className="mt-3 max-w-prose2 rounded-md border border-slate-300 bg-white p-2 text-sm" role="status">
-            {hiddenCount} answer{hiddenCount === 1 ? " is" : "s are"} hidden because the related option does not apply right now. They are kept, and
-            will come back if it applies again.
           </p>
         ) : null}
 
@@ -175,53 +163,6 @@ function HelpPanel({ summary, intro, help }: { summary: string; intro?: string; 
       ) : null}
     </div>
   );
-}
-
-function countHiddenAnswers(
-  items: Item[],
-  ctx: EvalCtx,
-  records: RecordRow[],
-  recordId: string,
-  fields: Map<string, { value: unknown; state: string; fieldId: string; recordId: string }>,
-): number {
-  let n = 0;
-  for (const it of items) {
-    if (it.kind === "info") continue;
-    const active = isItemActive(it, ctx, recordId);
-    if (it.kind === "field") {
-      if (active) continue;
-      const f = fields.get(fieldKey(it.id, recordId));
-      if (f && !isEmptyValue(it, f.value)) n++;
-    } else {
-      const recs = recordsFor(records, it.id, recordId === "" ? null : recordId);
-      for (const r of recs) {
-        n += active
-          ? countHiddenAnswers(it.items, ctx, records, r.id, fields)
-          : countAll(it.items, records, r.id, fields);
-      }
-    }
-  }
-  return n;
-}
-
-function countAll(
-  items: Item[],
-  records: RecordRow[],
-  recordId: string,
-  fields: Map<string, { value: unknown; state: string; fieldId: string; recordId: string }>,
-): number {
-  let n = 0;
-  for (const it of items) {
-    if (it.kind === "field") {
-      const f = fields.get(fieldKey(it.id, recordId));
-      if (f && !isEmptyValue(it, f.value)) n++;
-    } else if (it.kind === "collection") {
-      for (const r of recordsFor(records, it.id, recordId === "" ? null : recordId)) {
-        n += countAll(it.items, records, r.id, fields);
-      }
-    }
-  }
-  return n;
 }
 
 // ------------------------------------------------------------------ items

@@ -699,3 +699,36 @@ describe("5.5 and 5.6 have no 'Answer options'", () => {
     }
   });
 });
+
+describe("5.5 Scope of the processing: no overall summary box", () => {
+  it("shows only the heading 'Scope of the processing' with its Guidance (no overall-summary wording, no text box), and keeps the four questions", () => {
+    const html = render("E5", pageWithRecords()).replace(/<!-- -->/g, "");
+    expect(html).not.toContain("overall summary");
+    expect(html).not.toContain("(optional)");
+    expect(html).toContain(">Scope of the processing<");
+    expect(html).toContain(">Guidance<");
+    expect(html.match(/<textarea/g)?.length).toBe(4);
+    expect(html).toContain("Approximately how many individuals are affected?");
+    expect(html).toContain("Which countries or regions does the processing cover?");
+  });
+});
+
+describe("5.4 Nature of the processing: heading and Guidance without a text box", () => {
+  it("shows 'Nature of the processing' with its Guidance but no overall-summary wording or box", () => {
+    const html = render("E4", pageWithRecords()).replace(/<!-- -->/g, "");
+    expect(html).not.toContain("overall summary");
+    expect(html).toContain(">Nature of the processing<");
+    expect(html).toContain(">Guidance<");
+    expect(html.match(/<textarea/g)?.length).toBe(4); // the four questions only
+  });
+});
+
+describe("5.6 Context of the processing: heading and Guidance without a text box", () => {
+  it("shows 'Context of the processing' with its Guidance but no overall-summary wording or box", () => {
+    const html = render("E6", pageWithRecords()).replace(/<!-- -->/g, "");
+    expect(html).not.toContain("overall summary");
+    expect(html).toContain(">Context of the processing<");
+    expect(html).toContain(">Guidance<");
+    expect(html.match(/<textarea/g)?.length).toBe(4);
+  });
+});

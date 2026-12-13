@@ -165,6 +165,15 @@ export function FieldBlock({
     return <ComputedField def={def} recordId={recordId} evalCtx={evalCtx} />;
   }
 
+  if (def.noInput) {
+    return (
+      <div>
+        <p className="label">{def.formLabel ?? def.label}</p>
+        <HelpDetails def={def} />
+      </div>
+    );
+  }
+
   const set = (v: unknown) => store.edit(def.id, recordId, { value: v });
   const asString = typeof value === "string" ? value : "";
   const isGroup = def.type === "yesno" || def.type === "choice" || def.type === "multi";
