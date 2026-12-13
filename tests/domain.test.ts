@@ -121,20 +121,25 @@ describe("answer states and completeness", () => {
 
   it("'Not applicable' counts only where allowed and with a rationale", () => {
     const ctx = buildModel([], []).ctx;
-    const status = def("H.r.withdraw.status");
+    const status = { ...def("H.r.withdraw.status"), allowNA: true }; // no field allows it today; the mechanism is kept
     expect(fieldStatus(status, { value: undefined, state: "NOT_APPLICABLE" }, ctx, "")).toBe("INCOMPLETE");
     expect(fieldStatus(status, { value: undefined, state: "NOT_APPLICABLE", rationale: "No consent used" }, ctx, "")).toBe("NOT_APPLICABLE");
     const q = def("C.q1"); // N/A not allowed here
     expect(fieldStatus(q, { value: undefined, state: "NOT_APPLICABLE", rationale: "x" }, ctx, "")).toBe("INCOMPLETE");
   });
 
-  it("marking the rights row not applicable hides its measures field but keeps the value", () => {
-    const rows = [
-      r("H.r.withdraw", "Withdrawal in settings"),
-      r("H.r.withdraw.status", undefined, "NOT_APPLICABLE", "", "Consent not used"),
-    ];
-    const res = evaluateSubsection(subsectionById.get("H5")!, buildModel(rows, []));
-    expect(res.gaps.some((g) => g.fieldId === "H.r.withdraw")).toBe(false);
+  it("the consent and automated-decision rights are always asked, and 'Not applicable' is an ordinary answer that hides the measures box", () => {
+    const h5 = subsectionById.get("H5")!;
+    const none = evaluateSubsection(h5, buildModel([], []));
+    for (const id of ["H.r.withdraw.status", "H.r.automated.status"]) {
+      expect(none.gaps.some((g) => g.fieldId === id), id).toBe(true);
+    }
+    const na = evaluateSubsection(h5, buildModel([r("H.r.withdraw.status", "NOT_APPLICABLE"), r("H.r.automated.status", "NOT_APPLICABLE")], []));
+    for (const id of ["H.r.withdraw", "H.r.withdraw.status", "H.r.automated", "H.r.automated.status"]) {
+      expect(na.gaps.some((g) => g.fieldId === id), id).toBe(false);
+    }
+    const implemented = evaluateSubsection(h5, buildModel([r("H.r.withdraw.status", "IMPLEMENTED")], []));
+    expect(implemented.gaps.some((g) => g.fieldId === "H.r.withdraw")).toBe(true); // the measures box is then required
   });
 
   it("requires at least one controller and counts it", () => {

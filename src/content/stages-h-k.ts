@@ -51,7 +51,6 @@ const RIGHTS: (Row & { conditional?: string })[] = [
 function rowFields(prefix: "H.p" | "H.r", r: Row & { conditional?: string }): Item[] {
   const id = `${prefix}.${r.key}`;
   const statusId = `${id}.status`;
-  const conditionalRow = Boolean(r.conditional);
   const hints: FieldDef["hints"] = [];
   if (r.conditional) {
     hints.push({
@@ -63,12 +62,7 @@ function rowFields(prefix: "H.p" | "H.r", r: Row & { conditional?: string }): It
       }`,
     });
   }
-  if (r.key === "withdraw") {
-    hints.push({
-      when: { not: { f: "E.purpose.basis", includes: "a", scope: "any" } },
-      text: "No processing purpose currently lists consent as its lawful basis. If this right does not apply, mark it not applicable and explain why.",
-    });
-  }
+  const conditionalRow = Boolean(r.conditional);
   // The topic heading, its key question and its Guidance are shown by a heading block above the status;
   // the free-text field below keeps its label for screen readers only.
   const heading = info(`${id}.heading`, "text", {
@@ -85,14 +79,15 @@ function rowFields(prefix: "H.p" | "H.r", r: Row & { conditional?: string }): It
     noGuidance: true,
     srOnlyLabel: true,
     hints,
-    activeWhen: conditionalRow ? { not: { f: statusId, stateIn: ["NOT_APPLICABLE"] } } : undefined,
+    // Choosing "Not applicable" on a conditional right hides its measures box; the status itself still counts as answered.
+    activeWhen: conditionalRow ? { not: { f: statusId, eq: "NOT_APPLICABLE" } } : undefined,
     sourceText: `${r.statement}. ${r.keyQuestion} (Supporting measures in place)`,
   });
-  const status: FieldDef = choice(statusId, "Implementation status", STATUS_OPTIONS, {
+  // The two conditional rights are always shown and get "Not applicable" as a fourth, ordinary answer.
+  const statusOptions = conditionalRow ? [...STATUS_OPTIONS, opt("NOT_APPLICABLE", "Not applicable", "H.status.na")] : STATUS_OPTIONS;
+  const status: FieldDef = choice(statusId, "Implementation status", statusOptions, {
     added: true,
-    // The two conditional rows keep their "Answer options": that is where "Not applicable" is chosen.
-    noAnswerOptions: !conditionalRow,
-    allowNA: conditionalRow,
+    noAnswerOptions: true,
   });
   // 8.4 and 8.5: topic heading with Guidance, then the implementation status, then the free-text measures.
   return [heading, status, measures];

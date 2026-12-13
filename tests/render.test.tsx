@@ -831,11 +831,12 @@ describe("8.4 and 8.5 have no 'Answer options' except where 'Not applicable' is 
     expect(guidance).toBeLessThan(status);
     expect(status).toBeLessThan(box);
   });
-  it("8.5 (data subject rights) keeps it only on the two conditional rights' status", () => {
+  const answered = (v: unknown) => ({ value: v, state: "ANSWERED" as const, rationale: null, revision: 1, editorName: "A", lastEditedAt: "2026-11-07T10:00:00.000Z" });
+  it("8.5: the two conditional rights are always shown, with 'Not applicable' as a fourth option and no 'Answer options'", () => {
     const html = render("H5", pageWithRecords()).replace(/<!-- -->/g, "");
-    expect(html).toContain("Implementation status");
-    const labels = html.match(/Answer options for [^<]*/g) ?? [];
-    expect(labels).toHaveLength(2);
-    expect(labels.every((l) => l.includes("Implementation status"))).toBe(true);
+    expect(html).toContain(">Right not to be subject to automated decision-making<");
+    expect(html).toContain(">Right to withdraw consent<");
+    expect((html.match(/Not applicable/g) ?? []).length).toBe(2);
+    expect(html).not.toContain("Answer options");
   });
 });
