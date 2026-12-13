@@ -531,7 +531,7 @@ describe("3.3 Screening question 2: only the main question remains", () => {
     expect(html.indexOf("Answer options")).toBeLessThan(html.indexOf(">Rationale<"));
     expect(html.slice(html.indexOf(">Rationale<"))).not.toContain("Answer options");
     expect(html).toContain(">Yes<");
-    expect(html).toContain("Worked out with the template"); // the suggestion box is unchanged
+    expect(html).not.toContain("Worked out with the template"); // the rules footnote is not shown on 3.2
   });
   it("every screening question page (3.2 to 3.8) has no 'Answer options' under any Rationale", () => {
     for (const sub of ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]) {
@@ -576,7 +576,7 @@ describe("3.3 Screening question 2: only the main question remains", () => {
     expect(c2).not.toContain("Worked out with the template");
     expect(c2).not.toContain("rules-1.0.0");
     const c1 = render("C1", pageStub()).replace(/<!-- -->/g, "");
-    expect(c1).toContain("Worked out with the template");
+    expect(c1).not.toContain("Worked out with the template");
     const c4 = render("C4", pageStub()).replace(/<!-- -->/g, "");
     expect(c4).toContain("Your part answers");
     expect(c4).toContain("Worked out with the template");

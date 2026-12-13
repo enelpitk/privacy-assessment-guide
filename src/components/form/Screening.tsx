@@ -66,7 +66,7 @@ export function SuggestionBlock({ qid }: { qid: QId }) {
           <strong>For DPO review:</strong> {f.replace(/^Q6_NOT_ALREADY_COVERED:\s*/, "")}
         </p>
       ))}
-      {plain ? null : <RulesNote />}
+      {plain || qid === "q1" ? null : <RulesNote />}
     </div>
   );
 }
