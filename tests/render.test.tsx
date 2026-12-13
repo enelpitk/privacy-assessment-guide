@@ -524,8 +524,17 @@ describe("3.3 Screening question 2: only the main question remains", () => {
     }
     expect(fieldIndex.get("C.q2.rationale")!.def.noAnswerOptions).toBe(true);
   });
-  it("other screening questions are unchanged: question 1 keeps its two 'Answer options' (question and rationale)", () => {
-    expect(countOf(render("C1", pageStub()).replace(/<!-- -->/g, ""), "Answer options")).toBe(2);
+  it("3.2 Screening question 1 keeps one 'Answer options' under the main question and none under the Rationale", () => {
+    const html = render("C1", pageStub()).replace(/<!-- -->/g, "");
+    expect(countOf(html, "Answer options")).toBe(1);
+    expect(html).toContain(">Rationale<");
+    expect(html.indexOf("Answer options")).toBeLessThan(html.indexOf(">Rationale<"));
+    expect(html.slice(html.indexOf(">Rationale<"))).not.toContain("Answer options");
+    expect(html).toContain(">Yes<");
+    expect(html).toContain("Worked out with the template"); // the suggestion box is unchanged
+  });
+  it("other screening questions are unchanged: question 3 (3.4) keeps its two 'Answer options' (question and rationale)", () => {
+    expect(countOf(render("C3", pageStub()).replace(/<!-- -->/g, ""), "Answer options")).toBe(2);
   });
   it("the suggestion box on 3.3 no longer lists the part answers or the rules footnote, while other questions keep them", () => {
     const c2 = render("C2", pageStub()).replace(/<!-- -->/g, "");

@@ -302,7 +302,7 @@ export const STAGE_C: StageDef = {
           "Will the processing involve special category data or criminal convictions and offence data relating to 5000 or more individuals? (special category data includes health, biometric, genetic, racial/ethnic origin, political opinions, religious beliefs, trade union membership, sex life or sexual orientation)",
           { help: { inline: SCREEN_NOTE } },
         ),
-        longtext("C.q1.rationale", "Rationale"),
+        longtext("C.q1.rationale", "Rationale", { noAnswerOptions: true }),
       ],
     },
     {
