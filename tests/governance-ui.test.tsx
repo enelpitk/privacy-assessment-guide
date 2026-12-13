@@ -390,3 +390,24 @@ describe("the 'Raise a blocking issue' form", () => {
     expect(review("dpo", withOpinion("RECOMMENDATIONS"), ctx)).toContain("Raise a blocking issue");
   });
 });
+
+describe("the DPO's screening decision is pre-selected from the screening indication", () => {
+  const awaiting = (screening: GovernanceData["screening"]) =>
+    review("dpo", gov({ screening, state: { ...gov().state, screeningStatus: "AWAITING_DPO" } }), { screeningStatus: "AWAITING_DPO" });
+  const checkedOption = (html: string) => {
+    const m = /<input type="radio"[^>]*checked=""[^>]*name="sd"[^>]*\/>([^<]*)|<input type="radio"[^>]*name="sd"[^>]*checked=""[^>]*\/>([^<]*)/.exec(html);
+    return (m?.[1] ?? m?.[2] ?? "").trim();
+  };
+  it("pre-selects 'Pre-assessment sufficient' when nothing indicates a full DPIA and every question is answered", () => {
+    const h = awaiting({ fullDpiaIndicated: false, tiaIndicated: false, unresolved: [], snapshotId: "s1" });
+    expect(checkedOption(h)).toContain("Pre-assessment sufficient");
+  });
+  it("pre-selects 'Proceed to full assessment' when a full DPIA is indicated", () => {
+    const h = awaiting({ fullDpiaIndicated: true, tiaIndicated: false, unresolved: [], snapshotId: "s1" });
+    expect(checkedOption(h)).toContain("Proceed to full assessment");
+  });
+  it("does not treat unresolved answers as No: it stays on 'Proceed to full assessment'", () => {
+    const h = awaiting({ fullDpiaIndicated: false, tiaIndicated: false, unresolved: [{ q: "q3", reason: "not answered yet" }], snapshotId: "s1" });
+    expect(checkedOption(h)).toContain("Proceed to full assessment");
+  });
+});

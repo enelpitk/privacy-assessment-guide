@@ -220,7 +220,11 @@ function ScreeningCard({ gov }: { gov: GovernanceData }) {
   const roles = rolesOf(page.actor, page.ctx);
   const s = gov.state;
   const draftish = s.lifecycle === "DRAFT" || s.lifecycle === "CHANGES_REQUESTED";
-  const [decision, setDecision] = useState<"PROCEED_FULL" | "PRE_ASSESSMENT_SUFFICIENT">("PROCEED_FULL");
+  // Pre-selected from the template rules' indication; the DPO can always change it. "Pre-assessment sufficient" is pre-selected only when
+  // every screening question was answered and none indicates a full DPIA (unresolved answers never count as No).
+  const [decision, setDecision] = useState<"PROCEED_FULL" | "PRE_ASSESSMENT_SUFFICIENT">(
+    gov.screening && !gov.screening.fullDpiaIndicated && gov.screening.unresolved.length === 0 ? "PRE_ASSESSMENT_SUFFICIENT" : "PROCEED_FULL",
+  );
   const [rationale, setRationale] = useState("");
   const [advice, setAdvice] = useState("");
   const [exc, setExc] = useState("");
