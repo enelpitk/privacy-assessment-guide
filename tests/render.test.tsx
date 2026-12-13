@@ -578,8 +578,13 @@ describe("3.3 Screening question 2: only the main question remains", () => {
     const c1 = render("C1", pageStub()).replace(/<!-- -->/g, "");
     expect(c1).not.toContain("Worked out with the template");
     const c4 = render("C4", pageStub()).replace(/<!-- -->/g, "");
-    expect(c4).toContain("Your part answers");
-    expect(c4).toContain("Worked out with the template");
+    expect(c4).not.toContain("Part 1");
+    expect(c4).not.toContain("Part 2");
+    expect(c4).not.toContain("Your part answers");
+    expect(c4).not.toContain("Use this suggestion");
+    expect(c4).not.toContain("Worked out with the template");
+    expect(c4).toContain("Suggested answer");
+    expect(countOf(c4, "Answer options")).toBe(1);
   });
 });
 

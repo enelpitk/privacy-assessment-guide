@@ -35,7 +35,9 @@ export function SuggestionBlock({ qid }: { qid: QId }) {
   const definite = !q.noSuggestion && q.suggestion !== "UNRESOLVED";
   const confirmedHere = definite && q.confirmed === q.suggestion;
   // 3.3 (question 2) no longer shows its part questions, so the list of part answers and the rules footnote are not shown there.
-  const plain = qid === "q2";
+  const plain = qid === "q2" || qid === "q4";
+  // 3.5 (question 4) also hides the "Use this suggestion" button and the "differs from the suggestion" line.
+  const bare = qid === "q4";
   const basis = plain ? q.basis.filter((b) => !b.startsWith("Your part answers")) : q.basis;
 
   return (
@@ -49,13 +51,13 @@ export function SuggestionBlock({ qid }: { qid: QId }) {
           <li key={i}>{b}</li>
         ))}
       </ul>
-      {definite && perm.ok && !confirmedHere ? (
+      {!bare && definite && perm.ok && !confirmedHere ? (
         <button type="button" className="btn-secondary mt-2" onClick={() => store.edit(q.fieldId, "", { value: q.suggestion })}>
           Use this suggestion: {triText(q.suggestion)}
         </button>
       ) : null}
       {confirmedHere ? <p className="mt-2 font-medium">You have confirmed this suggestion.</p> : null}
-      {q.override ? (
+      {!bare && q.override ? (
         <p className="mt-2 font-medium text-amber-900">
           Your answer ({triText(q.confirmed)}) differs from the suggestion ({triText(q.suggestion)}).
           {q.overrideNeedsRationale ? " Please explain why in the rationale." : " Your rationale is kept with it."}

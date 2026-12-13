@@ -380,11 +380,13 @@ export const STAGE_C: StageDef = {
           "C.q4",
           "Will the processing involve systematic and large-scale monitoring of a publicly accessible area? (e.g., CCTV networks covering public streets)",
         ),
+        // Part 1 and Part 2 are no longer shown; their wording and any saved answers are kept (hideInForm).
         yesno("C.q4.systematic", "Part 1: Is the monitoring systematic?", {
           added: true,
           optional: true,
+          hideInForm: true,
         }),
-        yesno("C.q4.largeScale", "Part 2: Is it large-scale?", { added: true, optional: true }),
+        yesno("C.q4.largeScale", "Part 2: Is it large-scale?", { added: true, optional: true, hideInForm: true }),
         longtext("C.q4.rationale", "Rationale", { noAnswerOptions: true }),
       ],
     },
