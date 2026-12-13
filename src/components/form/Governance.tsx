@@ -402,6 +402,12 @@ function FullReviewCard({ gov }: { gov: GovernanceData }) {
       {roles.owner && s.lifecycle === "IN_DPO_REVIEW" ? (
         <Do body={{ action: "withdrawFull" }}>Withdraw for editing</Do>
       ) : null}
+      {(roles.assignedDpo || roles.otherDpo) && showFull && draftish ? (
+        <p className="rounded-md border border-slate-300 bg-slate-50 p-2 text-sm" role="status">
+          <strong>Waiting for the owner.</strong> The full assessment has not been submitted for DPO review yet. The formal opinion form appears here once {gov.ownerName}{" "}
+          submits it{s.lifecycle === "CHANGES_REQUESTED" ? " again after the requested changes" : ""}.
+        </p>
+      ) : null}
 
       {roles.assignedDpo && s.lifecycle === "IN_DPO_REVIEW" ? (
         <>
@@ -418,7 +424,11 @@ function FullReviewCard({ gov }: { gov: GovernanceData }) {
       ) : null}
       {roles.otherDpo && s.lifecycle === "IN_DPO_REVIEW" ? <p className="help-text">Only {gov.dpoName}, the assigned DPO, records the formal review. You can view and comment.</p> : null}
 
-      {roles.assignedDpo && (s.lifecycle === "IN_DPO_REVIEW" || s.lifecycle === "AWAITING_OWNER_DECISION") ? (
+      {/* Shown only once the DPO's opinion has objections or recommendations; with "No objections" there is nothing to block. */}
+      {roles.assignedDpo &&
+      (s.lifecycle === "IN_DPO_REVIEW" || s.lifecycle === "AWAITING_OWNER_DECISION") &&
+      gov.state.latestOpinion !== null &&
+      gov.state.latestOpinion !== "NO_OBJECTIONS" ? (
         <Form action="raiseBlocking" submit="Mark as blocking" valid={reason.trim() !== ""} fields={{ reason, subsectionId: blockSub || undefined }} reset={() => setReason("")}>
           <TextArea label="Raise a blocking issue (a reason is required)" value={reason} onChange={setReason} rows={2} />
           <label className="block">

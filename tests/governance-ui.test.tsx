@@ -91,12 +91,12 @@ describe("review screen shows the right actions to the right role", () => {
     expect(other).not.toContain("Record screening decision");
     expect(review("owner", g, { screeningStatus: "AWAITING_DPO" })).not.toContain("Record screening decision");
   });
-  it("during DPO review the assigned DPO can request changes, submit an opinion and mark blocking issues; the owner can only withdraw", () => {
+  it("during DPO review the assigned DPO can request changes and submit an opinion (blocking issues come only after an opinion with objections); the owner can only withdraw", () => {
     const g = gov({ state: { ...gov().state, lifecycle: "IN_DPO_REVIEW", screeningStatus: "DECIDED", path: "FULL" } });
     const dpo = review("dpo", g, { lifecycle: "IN_DPO_REVIEW", screeningStatus: "DECIDED" });
     expect(dpo).toContain("Request changes");
     expect(dpo).toContain("Submit formal opinion");
-    expect(dpo).toContain("Mark as blocking");
+    expect(dpo).not.toContain("Mark as blocking");
     expect(dpo).toContain("Once submitted it cannot be edited");
     const own = review("owner", g, { lifecycle: "IN_DPO_REVIEW", screeningStatus: "DECIDED" });
     expect(own).toContain("Withdraw for editing");
@@ -359,5 +359,34 @@ describe("history and versions screen", () => {
     const g = gov({ state: { ...gov().state, lifecycle: "ARCHIVED" } });
     expect(history("owner", g, { lifecycle: "ARCHIVED" })).toContain("Restore from the archive");
     expect(history("dpo", g, { lifecycle: "ARCHIVED" })).not.toContain("Restore from the archive");
+  });
+});
+
+describe("Gate 2 while the full assessment is still a draft", () => {
+  const fullDraft = gov({ state: { lifecycle: "DRAFT", screeningStatus: "DECIDED", path: "FULL", everSubmitted: false, openBlocking: 0, latestOpinion: null } });
+  it("tells the assigned DPO that the owner has to submit it first", () => {
+    const h = review("dpo", fullDraft, { screeningStatus: "DECIDED", lifecycle: "DRAFT" });
+    expect(h).toContain("Waiting for the owner.");
+    expect(h).toContain("Alex Rowan");
+    expect(h).not.toContain("Submit formal opinion");
+  });
+  it("does not show that message to the owner, who sees the submit button instead", () => {
+    const h = review("owner", fullDraft, { screeningStatus: "DECIDED", lifecycle: "DRAFT" });
+    expect(h).not.toContain("Waiting for the owner.");
+    expect(h).toContain("Submit for full DPO review");
+  });
+});
+
+describe("the 'Raise a blocking issue' form", () => {
+  const withOpinion = (latest: "NO_OBJECTIONS" | "RECOMMENDATIONS" | "OBJECTIONS_REMAIN" | null) =>
+    gov({ state: { lifecycle: "AWAITING_OWNER_DECISION", screeningStatus: "DECIDED", path: "FULL", everSubmitted: true, openBlocking: 0, latestOpinion: latest } });
+  const ctx = { screeningStatus: "DECIDED" as const, lifecycle: "AWAITING_OWNER_DECISION" as const };
+  it("is hidden when the opinion has no objections, and before any opinion", () => {
+    expect(review("dpo", withOpinion("NO_OBJECTIONS"), ctx)).not.toContain("Raise a blocking issue");
+    expect(review("dpo", withOpinion(null), ctx)).not.toContain("Raise a blocking issue");
+  });
+  it("is shown when the opinion has objections or recommendations", () => {
+    expect(review("dpo", withOpinion("OBJECTIONS_REMAIN"), ctx)).toContain("Raise a blocking issue");
+    expect(review("dpo", withOpinion("RECOMMENDATIONS"), ctx)).toContain("Raise a blocking issue");
   });
 });

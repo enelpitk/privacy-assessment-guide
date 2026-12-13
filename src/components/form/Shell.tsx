@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
-import { STAGES, stageNumber, subsectionById, subsectionLabel } from "@/content";
+import { STAGES, SUBSECTIONS, stageNumber, subsectionById, subsectionLabel } from "@/content";
 import { openQuestions } from "@/domain/openQuestions";
 import { buildModel, evaluateAssessment, evaluateSubsection, stageProgress } from "@/domain/model";
 import { lifecycleLabel, SCREENING_LABEL } from "@/lib/labels";
@@ -379,6 +379,41 @@ export function Overview() {
   const progress = stageProgress(result);
   const resume = page.lastSubsection && subsectionById.has(page.lastSubsection) ? page.lastSubsection : null;
   const go = (id: string) => `/assessments/${page.assessment.id}/s/${id}`;
+  const reviewHref = `/assessments/${page.assessment.id}/review`;
+  // The main button points at where the work stands, not always at the pre-assessment.
+  const firstGap = (only?: (stage: string) => boolean) =>
+    SUBSECTIONS.find((s) => (!only || only(s.stage)) && result.subsections[s.id].active && result.subsections[s.id].gaps.length > 0);
+  const sub = (id: string) => `${subsectionLabel(id)} ${subsectionById.get(id)?.title ?? ""}`;
+  const { screeningStatus, lifecycle } = page.assessment;
+  let note: string | null = null;
+  let main: { label: string; href: string };
+  if (screeningStatus === "NOT_SUBMITTED" || screeningStatus === "INVALIDATED") {
+    const gap = firstGap((st) => st === "A" || st === "B" || st === "C");
+    main = gap
+      ? { label: resume ? `Continue the pre-assessment: ${sub(gap.id)}` : "Start with the pre-assessment (section 3)", href: go(gap.id) }
+      : { label: "Submit the screening for DPO review", href: reviewHref };
+    if (!resume) note = "Every assessment starts with the pre-assessment.";
+  } else if (screeningStatus === "AWAITING_DPO") {
+    note = "The screening is with the DPO.";
+    main = { label: "Open Review and decisions", href: reviewHref };
+  } else if (screeningStatus === "DECIDED" && (lifecycle === "DRAFT" || lifecycle === "CHANGES_REQUESTED") && page.path === "FULL") {
+    const gap = firstGap();
+    main = gap
+      ? { label: `Continue the full assessment: ${sub(gap.id)}`, href: go(gap.id) }
+      : { label: "Submit for full DPO review", href: reviewHref };
+    note = gap ? "The screening is decided; the full assessment is in progress." : "Everything applicable is filled in. The next step is to submit it for DPO review.";
+  } else {
+    note =
+      lifecycle === "IN_DPO_REVIEW"
+        ? "The full assessment is with the DPO."
+        : lifecycle === "AWAITING_OWNER_DECISION"
+          ? "The DPO has given an opinion; the owner's decision is next."
+          : lifecycle === "FINALISED"
+            ? "This version is finalised."
+            : null;
+    main = { label: "Open Review and decisions", href: reviewHref };
+  }
+  const showResume = resume && go(resume) !== main.href;
   return (
     <div className="max-w-prose2 space-y-4">
       <section className="card">
@@ -387,18 +422,19 @@ export function Overview() {
           <strong>{result.percent}%</strong> of the applicable answers are completed ({result.complete} of {result.required}). This measures how much has been filled in, not
           whether the processing complies with the GDPR.
         </p>
+        {note ? <p className="mt-2">{note}</p> : null}
         <div className="mt-3 flex flex-wrap gap-3">
           <a
             className="btn-primary"
-            href={go("C0")}
+            href={main.href}
             onClick={(e) => {
               e.preventDefault();
-              void navigate(go("C0"));
+              void navigate(main.href);
             }}
           >
-            Start with the pre-assessment (section 3)
+            {main.label}
           </a>
-          {resume ? (
+          {showResume ? (
             <a
               className="btn-secondary"
               href={go(resume)}
@@ -407,13 +443,11 @@ export function Overview() {
                 void navigate(go(resume));
               }}
             >
-              Resume last location: {subsectionLabel(resume)} {subsectionById.get(resume)?.title}
+              Resume last location: {sub(resume)}
             </a>
           ) : null}
         </div>
-        <p className="help-text mt-3">
-          Every assessment starts with the pre-assessment. Answers are saved to the server as you work, and you can leave and return at any time.
-        </p>
+        <p className="help-text mt-3">Answers are saved to the server as you work, and you can leave and return at any time.</p>
       </section>
 
       <OpenQuestionsCard result={result} />
