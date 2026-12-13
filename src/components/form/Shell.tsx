@@ -178,6 +178,32 @@ function SideNav({ current, visibility }: { current: string | null; visibility: 
   const model = useModel();
   const result = evaluateAssessment(model);
   const progress = stageProgress(result);
+  // Each stage can be collapsed or expanded. Until the user toggles a stage, only the stage of the current section is open.
+  // The choice is remembered in this browser (a UI preference only, never assessment data).
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(NAV_STAGES_KEY);
+      const v = raw ? (JSON.parse(raw) as unknown) : null;
+      if (v && typeof v === "object" && !Array.isArray(v)) {
+        const clean: Record<string, boolean> = {};
+        for (const [k, val] of Object.entries(v as Record<string, unknown>)) if (typeof val === "boolean") clean[k] = val;
+        setToggled(clean);
+      }
+    } catch {
+      /* preference unavailable: use the defaults */
+    }
+  }, []);
+  const toggleStage = (id: string, open: boolean) => {
+    const next = { ...toggled, [id]: !open };
+    setToggled(next);
+    try {
+      localStorage.setItem(NAV_STAGES_KEY, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  };
+  const currentStage = current ? subsectionById.get(current)?.stage : undefined;
   const content = (
     <nav aria-label="Assessment sections" className="text-sm">
       <p className="mb-2">
@@ -215,15 +241,27 @@ function SideNav({ current, visibility }: { current: string | null; visibility: 
       <ol className="space-y-3">
         {STAGES.map((st) => {
           const p = progress.find((x) => x.id === st.id)!;
+          const open = toggled[st.id] ?? st.id === currentStage;
           return (
             <li key={st.id}>
-              <p className="font-semibold">
-                {stageNumber(st.id)}. {st.title}{" "}
-                <span className="font-normal text-ink-soft">
-                  ({p.complete}/{p.required})
+              <button
+                type="button"
+                className="flex w-full items-start gap-1.5 text-left font-semibold"
+                aria-expanded={open}
+                aria-controls={`nav-stage-${st.id}`}
+                onClick={() => toggleStage(st.id, open)}
+              >
+                <span aria-hidden="true" className="mt-0.5 w-3 shrink-0 text-xs text-ink-soft">
+                  {open ? "▼" : "▶"}
                 </span>
-              </p>
-              <ul className="mt-1 space-y-0.5">
+                <span>
+                  {stageNumber(st.id)}. {st.title}{" "}
+                  <span className="font-normal text-ink-soft">
+                    ({p.complete}/{p.required})
+                  </span>
+                </span>
+              </button>
+              <ul id={`nav-stage-${st.id}`} hidden={!open} className="mt-1 space-y-0.5">
                 {st.subsections.map((s) => {
                   const r = result.subsections[s.id];
                   const href = `/assessments/${page.assessment.id}/s/${s.id}`;
@@ -274,6 +312,7 @@ function SideNav({ current, visibility }: { current: string | null; visibility: 
 
 // ---- navigation panel preference (a UI preference only, never assessment data)
 const NAV_PREF_KEY = "dpia-nav-pref";
+const NAV_STAGES_KEY = "dpia-nav-stages";
 type NavPref = "open" | "closed" | null;
 
 const subscribeDesktop = (fn: () => void) => {
