@@ -1110,6 +1110,59 @@ export function HistoryPanel({ gov }: { gov: GovernanceData }) {
 
 // ------------------------------------------------------------------ compact status inside the questionnaire
 
+/** On 3.9 Screening outcome: lets the owner send the finished pre-assessment to the DPO (the same action as on Review and decisions). */
+export function ScreeningSubmit() {
+  const { page } = useStoreCtx();
+  const roles = rolesOf(page.actor, page.ctx);
+  const status = page.assessment.screeningStatus;
+  const draftish = page.assessment.lifecycle === "DRAFT" || page.assessment.lifecycle === "CHANGES_REQUESTED";
+  const canSubmit = roles.owner && (status === "NOT_SUBMITTED" || status === "INVALIDATED") && draftish;
+  const [gov, setGov] = useState<GovernanceData | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!canSubmit) return;
+    let live = true;
+    fetch(`/api/assessments/${page.assessment.id}/governance`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d: { gov: GovernanceData }) => live && setGov(d.gov))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [canSubmit, page.assessment.id, status]);
+  const reviewLink = (
+    <a className="btn-link" href={`/assessments/${page.assessment.id}/review`}>
+      Open Review and decisions
+    </a>
+  );
+  if (roles.owner && status === "AWAITING_DPO") {
+    return (
+      <section className="card max-w-prose2 text-sm" aria-label="Submitted to the DPO">
+        <p>
+          <span className="chip-warn">Submitted — awaiting the DPO’s screening decision</span>
+        </p>
+        <p className="help-text mt-2">Sections 1 to 3 are locked while the DPO reviews. {reviewLink}</p>
+      </section>
+    );
+  }
+  if (!canSubmit) return null;
+  if (failed) return <p className="text-sm">Could not load the submission check. {reviewLink}</p>;
+  if (!gov) return <p className="help-text">Checking whether the pre-assessment can be submitted…</p>;
+  return (
+    <section className="card max-w-prose2 space-y-3 text-sm" aria-label="Submit the pre-assessment to the DPO">
+      <h3 className="text-base font-semibold">Send the pre-assessment to the DPO</h3>
+      <p className="help-text">
+        The DPO makes the screening decision. Nothing has been decided yet: the result above is only what the template rules indicate.
+      </p>
+      <Blockers items={gov.screeningBlockers} />
+      <p className="help-text">Submitting saves a read-only snapshot of sections 1 to 3 and locks them. The full-assessment sections stay editable while the DPO reviews.</p>
+      <Do body={{ action: "submitScreening" }} primary disabled={gov.screeningBlockers.length > 0}>
+        Submit pre-assessment for DPO review
+      </Do>
+    </section>
+  );
+}
+
 export function GovStatus({ kind }: { kind: "screening" | "opinion" | "decision" }) {
   const { page } = useStoreCtx();
   const { unreviewed } = useCollab();

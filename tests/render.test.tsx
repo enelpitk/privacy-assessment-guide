@@ -840,3 +840,25 @@ describe("8.4 and 8.5 have no 'Answer options' except where 'Not applicable' is 
     expect(html).not.toContain("Answer options");
   });
 });
+
+describe("3.9 Screening outcome: the owner can send the pre-assessment to the DPO", () => {
+  const withStatus = (screeningStatus: string, actor: PageData["actor"]) => {
+    const base = pageStub();
+    return { ...base, actor, ctx: { ...base.ctx, screeningStatus: screeningStatus as never }, assessment: { ...base.assessment, screeningStatus } };
+  };
+  it("shows the owner the submit step before the screening is submitted, and says the DPO has not decided yet", () => {
+    const html = render("C8", withStatus("NOT_SUBMITTED", { id: "o1", roles: ["OWNER"] })).replace(/<!-- -->/g, "");
+    expect(html).toContain("Checking whether the pre-assessment can be submitted");
+    expect(html).not.toContain("Recording the DPO’s screening decision arrives in a later stage");
+    expect(html).toContain("The DPO records the screening decision after you submit");
+  });
+  it("tells the owner it is with the DPO once submitted", () => {
+    const html = render("C8", withStatus("AWAITING_DPO", { id: "o1", roles: ["OWNER"] })).replace(/<!-- -->/g, "");
+    expect(html).toContain("Submitted — awaiting the DPO’s screening decision");
+  });
+  it("shows the DPO neither", () => {
+    const html = render("C8", withStatus("NOT_SUBMITTED", { id: "d1", roles: ["DPO"] })).replace(/<!-- -->/g, "");
+    expect(html).not.toContain("Checking whether the pre-assessment can be submitted");
+    expect(html).not.toContain("Submitted — awaiting");
+  });
+});

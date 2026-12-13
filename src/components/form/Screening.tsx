@@ -205,8 +205,8 @@ export function ScreeningOutcomes() {
       </details>
 
       <p className="help-text">
-        DPO review is mandatory for every assessment, including one that stops after the pre-assessment. Recording the DPO’s screening decision arrives in a later stage. The
-        DPO can require a full DPIA whatever the screening shows.
+        DPO review is mandatory for every assessment, including one that stops after the pre-assessment. The DPO records the screening decision after you submit the
+        pre-assessment. The DPO can require a full DPIA whatever the screening shows.
       </p>
     </div>
   );

@@ -564,7 +564,7 @@ export const STAGE_C: StageDef = {
       title: "Screening outcome",
       summary: "What the screening answers indicate.",
       covers: ["C.out.noYes", "C.out.fullDpia", "C.out.tia", "C.out.unresolved"],
-      items: [info("C.out.block", "screeningOutcomes", { added: true })],
+      items: [info("C.out.block", "screeningOutcomes", { added: true }), info("C.out.submit", "screeningSubmit", { added: true })],
     },
     {
       id: "C9",

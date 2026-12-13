@@ -141,6 +141,7 @@ export type InfoBlock =
   | "riskSummary"
   | "consultFlag"
   | "govStatus"
+  | "screeningSubmit"
   | "pending";
 
 export interface InfoDef {

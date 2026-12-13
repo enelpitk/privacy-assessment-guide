@@ -27,7 +27,7 @@ import { IMPACT_SCALE, PROBABILITY_SCALE, riskCategory, riskScore } from "@/doma
 import { isEmptyValue } from "@/domain/validation";
 import { useStoreCtx, useStoreRev } from "./context";
 import { FieldBlock, useFormat } from "./Fields";
-import { GovStatus } from "./Governance";
+import { GovStatus, ScreeningSubmit } from "./Governance";
 import { postAction, useCollab } from "./collab";
 import { ConsultFlag, RiskExamplesPicker, RiskSummary } from "./Risk";
 import { Q5Table, ScreeningOutcomes, SuggestionBlock } from "./Screening";
@@ -479,6 +479,8 @@ function InfoView({ info }: { info: InfoDef }): ReactNode {
       return <ConsultFlag />;
     case "govStatus":
       return <GovStatus kind={(info.ref ?? "screening") as "screening"} />;
+    case "screeningSubmit":
+      return <ScreeningSubmit />;
     case "pending":
       return (
         <div className="rounded-md border border-dashed border-slate-400 bg-slate-50 p-3">
