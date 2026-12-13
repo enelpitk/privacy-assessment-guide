@@ -416,7 +416,18 @@ describe("Stage 3: screening suggestions and outcomes", () => {
     const html = render("C5", pageStub()).replace(/<!-- -->/g, "");
     expect(html).toContain("Question 5 – result for each sub-question");
     expect(html).toContain("5.6 Real-time tracking of location or movement");
-    expect(html).toContain("Numbers are never added together");
+    expect(html).toContain("Question 5 is not answered separately");
+    expect(html).toContain("Individuals (3.1 total)");
+  });
+
+  it("3.6 does not show the Q5 question, its Rationale or Suggested answer, nor a count box under any sub-question", () => {
+    const html = render("C5", pageStub()).replace(/<!-- -->/g, "");
+    expect(html).not.toContain("Q5. Will the processing");
+    expect(html).not.toContain("Rationale for question 5");
+    expect(html).not.toContain("Suggested answer");
+    expect(html).not.toContain("Approximately how many");
+    expect(html).toContain("5.1 Processing may lead to exposure to financial data");
+    expect(html).toContain("5.6");
   });
 
   it("shows 'Full DPIA indicated — awaiting DPO review' and the independent TIA indication", () => {
@@ -607,7 +618,7 @@ describe("3.1 Screening inputs", () => {
   });
   it("other screening pages keep their 'Answer options' and the original count guidance (3.2 and 3.6)", () => {
     expect(render("C1", pageStub())).toContain("Answer options");
-    expect(render("C5", pageStub())).toContain("genuinely do not know");
+    expect(render("C5", pageStub())).toContain("Answer options");
   });
   it("an existing unresolved state on a count stays visible even though the options control is gone", () => {
     const p = pageStub({ fields: { "C.inputs.population|": { value: null, state: "NOT_SURE", rationale: null, revision: 1, editorName: "A", lastEditedAt: "2026-11-07T10:00:00.000Z" } } });

@@ -86,7 +86,7 @@ export function Q5Table() {
             <tr className="border-b border-slate-300">
               <th className="py-1 pr-3" scope="col">Sub-question</th>
               <th className="py-1 pr-3" scope="col">Risk applies</th>
-              <th className="py-1 pr-3" scope="col">Individuals</th>
+              <th className="py-1 pr-3" scope="col">Individuals (3.1 total)</th>
               <th className="py-1 pr-3" scope="col">Result</th>
             </tr>
           </thead>
@@ -108,7 +108,7 @@ export function Q5Table() {
         </table>
       </div>
       <p className="help-text">
-        Question 5 is Yes if at least one sub-question is Yes. Numbers are never added together across sub-questions. A sub-question that is unresolved does not cancel one that
+        Question 5 is not answered separately: it is Yes if at least one sub-question is Yes. A sub-question that is unresolved does not cancel one that
         is Yes; it is listed separately.
       </p>
       {ev.warnings

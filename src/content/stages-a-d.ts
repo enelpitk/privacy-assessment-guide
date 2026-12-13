@@ -405,17 +405,18 @@ export const STAGE_C: StageDef = {
       ],
       help: {
         explain:
-          "In this template, question 5 applies when the processing involves the personal data of 10 000 or more individuals and potentially creates one or more of the listed risks. In this application each sub-question 5.1 to 5.6 is checked separately: the specific risk must apply AND it must apply to 10 000 or more individuals. Counts are not added across sub-questions. The examples are illustrations, not complete definitions. Count the individuals to whom the actual risk applies.",
+          "Question 5 is an introduction and is not answered separately. It sets the threshold (10 000 or more individuals) and the sub-questions 5.1 to 5.6 ask about the specific risks. A sub-question counts when its risk applies AND the total number of individuals entered in 3.1 is 10 000 or more. The examples are illustrations, not complete definitions.",
       },
       items: [
-        info("C.sug.q5", "suggestion", { ref: "q5", added: true }),
+        // Question 5 is an introduction to 5.1 to 5.6 and is not answered separately: its result is derived from them.
+        // The question, its Rationale and the suggestion box are not shown; wording and any saved answers are kept (hideInForm).
         text("C.q5.suggested", "Suggestion record", { hidden: true, optional: true, added: true }),
         yesno(
           "C.q5",
           "Q5. Will the processing involve the personal data of 10 000 or more individuals and potentially create one or more of the following risks?",
-          { help: { inline: "Your confirmed answer for question 5 as a whole. Suggested answers from the sub-questions arrive in Stage 3." } },
+          { optional: true, hideInForm: true },
         ),
-        longtext("C.q5.rationale", "Rationale for question 5", { noAnswerOptions: true }),
+        longtext("C.q5.rationale", "Rationale for question 5", { noAnswerOptions: true, optional: true, hideInForm: true }),
         info("C.q5.table", "q5table", { added: true }),
         info("C.q5.h1", "text", { title: "5.1 – Financial data", added: true }),
         yesno("C.q5.s1", "5.1 Processing may lead to exposure to financial data", {
@@ -425,7 +426,7 @@ export const STAGE_C: StageDef = {
           },
         }),
         quantity("C.q5.s1.count", "Approximately how many individuals does this apply to?", {
-          added: true,
+          added: true, optional: true, hideInForm: true,
           help: quantityHelp,
           activeWhen: { not: { f: "C.q5.s1", eq: "NO" } },
         }),
@@ -440,7 +441,7 @@ export const STAGE_C: StageDef = {
           },
         }),
         quantity("C.q5.s2.count", "Approximately how many individuals does this apply to?", {
-          added: true,
+          added: true, optional: true, hideInForm: true,
           help: quantityHelp,
           activeWhen: { not: { f: "C.q5.s2", eq: "NO" } },
         }),
@@ -458,7 +459,7 @@ export const STAGE_C: StageDef = {
           },
         ),
         quantity("C.q5.s3.count", "Approximately how many individuals does this apply to?", {
-          added: true,
+          added: true, optional: true, hideInForm: true,
           help: quantityHelp,
           activeWhen: { not: { f: "C.q5.s3", eq: "NO" } },
         }),
@@ -473,7 +474,7 @@ export const STAGE_C: StageDef = {
           },
         }),
         quantity("C.q5.s4.count", "Approximately how many individuals does this apply to?", {
-          added: true,
+          added: true, optional: true, hideInForm: true,
           help: quantityHelp,
           activeWhen: { not: { f: "C.q5.s4", eq: "NO" } },
         }),
@@ -486,7 +487,7 @@ export const STAGE_C: StageDef = {
           "C.q5.s5.count",
           "Approximately how many vulnerable data subjects are involved?",
           {
-            added: true,
+            added: true, optional: true, hideInForm: true,
             help: quantityHelp,
             activeWhen: { not: { f: "C.q5.s5", eq: "NO" } },
           },
@@ -506,7 +507,7 @@ export const STAGE_C: StageDef = {
           },
         ),
         quantity("C.q5.s6.count", "Approximately how many individuals are tracked?", {
-          added: true,
+          added: true, optional: true, hideInForm: true,
           help: quantityHelp,
           activeWhen: { not: { f: "C.q5.s6", eq: "NO" } },
         }),

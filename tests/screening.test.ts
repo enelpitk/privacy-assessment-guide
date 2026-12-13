@@ -48,62 +48,39 @@ describe("question 1", () => {
   });
 });
 
-describe("question 5 – per sub-question populations and combined conditions", () => {
-  it("does not use the overall population: 20 000 people overall but 3 000 with financial data is No for 5.1", () => {
-    const e = ev([
-      r("C.inputs.population", q(20000)),
-      r("C.q5.s1", "YES"),
-      r("C.q5.s1.count", q(3000)),
-    ]);
-    expect(sub(e, "s1").result).toBe("NO");
-    expect(e.questions.q5.suggestion).toBe("UNRESOLVED"); // other sub-questions are not answered yet; 5.1 alone is not Yes
-  });
-  it("is Yes only when BOTH the risk applies AND 10 000 or more individuals (inclusive)", () => {
-    const yes = ev([r("C.q5.s2", "YES"), r("C.q5.s2.count", q(10000))]);
+describe("question 5 – introduction; sub-questions use the 3.1 total", () => {
+  const pop = (v: number) => r("C.inputs.population", q(v));
+  it("a sub-question is Yes only when the risk applies AND the 3.1 total is 10 000 or more (inclusive)", () => {
+    const yes = ev([pop(10000), r("C.q5.s2", "YES")]);
     expect(sub(yes, "s2").result).toBe("YES");
     expect(yes.questions.q5.suggestion).toBe("YES");
-    const just = ev([r("C.q5.s2", "YES"), r("C.q5.s2.count", q(9999))]);
-    expect(sub(just, "s2").result).toBe("NO");
+    expect(yes.questions.q5.confirmed).toBe("YES"); // derived, not answered separately
+    expect(sub(ev([pop(9999), r("C.q5.s2", "YES")]), "s2").result).toBe("NO");
   });
   it("is No when either condition is definitely not met, even if the other is unknown", () => {
-    expect(sub(ev([r("C.q5.s3", "NO")]), "s3").result).toBe("NO"); // count unknown
-    expect(sub(ev([r("C.q5.s3.count", q(500))]), "s3").result).toBe("NO"); // risk unknown
+    expect(sub(ev([r("C.q5.s3", "NO")]), "s3").result).toBe("NO"); // total unknown
+    expect(sub(ev([pop(500)]), "s3").result).toBe("NO"); // risk unknown
   });
   it("is Unresolved when uncertainty could change the result", () => {
-    expect(sub(ev([r("C.q5.s4", "YES"), r("C.q5.s4.count", q(8000, 12000))]), "s4").result).toBe("UNRESOLVED");
-    expect(sub(ev([r("C.q5.s4", "YES")]), "s4").result).toBe("UNRESOLVED"); // no count
-    expect(sub(ev([r("C.q5.s4", undefined, "NOT_SURE"), r("C.q5.s4.count", q(20000))]), "s4").result).toBe("UNRESOLVED");
+    expect(sub(ev([pop(20000), r("C.q5.s4", "YES", "NOT_SURE")]), "s4").result).toBe("UNRESOLVED");
+    expect(sub(ev([r("C.q5.s4", "YES")]), "s4").result).toBe("UNRESOLVED"); // no total in 3.1
+    expect(sub(ev([r("C.inputs.population", q(8000, 12000)), r("C.q5.s4", "YES")]), "s4").result).toBe("UNRESOLVED");
   });
-  it("never adds populations across sub-questions", () => {
-    const e = ev([
-      r("C.q5.s1", "YES"), r("C.q5.s1.count", q(6000)),
-      r("C.q5.s2", "YES"), r("C.q5.s2.count", q(6000)),
-    ]);
+  it("ignores any saved per-sub-question count and the saved answer to question 5 itself", () => {
+    const e = ev([pop(3000), r("C.q5.s1", "YES"), r("C.q5.s1.count", q(50000)), r("C.q5", "YES")]);
     expect(sub(e, "s1").result).toBe("NO");
-    expect(sub(e, "s2").result).toBe("NO");
-    expect(e.questions.q5.suggestion).not.toBe("YES");
+    expect(e.questions.q5.confirmed).toBe("NO");
   });
-  it("one qualifying Yes stays Yes while another sub-question is unresolved", () => {
-    const e = ev([
-      r("C.q5.s1", "YES"), r("C.q5.s1.count", q(15000)),
-      r("C.q5.s5", "YES"), // unresolved: no count
-    ]);
-    expect(e.questions.q5.suggestion).toBe("YES");
+  it("question 5 is Yes while another sub-question is unresolved, and never needs a separate answer or rationale", () => {
+    const e = ev([pop(15000), r("C.q5.s1", "YES"), r("C.q5.s5", undefined, "NOT_SURE")]);
+    expect(e.questions.q5.confirmed).toBe("YES");
     expect(sub(e, "s5").result).toBe("UNRESOLVED");
+    expect(e.questions.q5.override).toBe(false);
+    expect(e.questions.q5.overrideNeedsRationale).toBe(false);
   });
-  it("checks 5.6 against its own wording with the same two-condition structure", () => {
-    expect(sub(ev([r("C.q5.s6", "YES"), r("C.q5.s6.count", q(12000))]), "s6").result).toBe("YES");
-    expect(sub(ev([r("C.q5.s6", "NO"), r("C.q5.s6.count", q(12000))]), "s6").result).toBe("NO");
-  });
-  it("flags a sub-population larger than the total without silently adjusting or turning it into No", () => {
-    const e = ev([
-      r("C.inputs.population", q(20000)),
-      r("C.q5.s1", "YES"),
-      r("C.q5.s1.count", q(30000)),
-    ]);
-    expect(sub(e, "s1").inconsistent).toBe(true);
-    expect(sub(e, "s1").result).toBe("YES"); // counted as entered; not converted to No
-    expect(e.warnings.some((w) => w.includes("larger than the total"))).toBe(true);
+  it("checks 5.6 with the same two-condition structure", () => {
+    expect(sub(ev([pop(12000), r("C.q5.s6", "YES")]), "s6").result).toBe("YES");
+    expect(sub(ev([pop(12000), r("C.q5.s6", "NO")]), "s6").result).toBe("NO");
   });
 });
 
@@ -189,11 +166,17 @@ describe("independent outcomes", () => {
   const confirm = (m: Partial<Record<QId, string>>): RespRow[] => Object.entries(m).map(([k, v]) => r(`C.${k}`, v));
 
   it("any confirmed Yes in Q1-Q6 indicates a full DPIA", () => {
-    for (const k of ["q1", "q2", "q3", "q4", "q5", "q6"] as QId[]) {
+    for (const k of ["q1", "q2", "q3", "q4", "q6"] as QId[]) {
       const o = ev(confirm({ [k]: "YES" })).outcomes;
       expect(o.fullDpiaIndicated, k).toBe(true);
       expect(o.fullBecause).toEqual([k]);
     }
+  });
+  it("question 5 indicates a full DPIA through its sub-questions, not through its own answer", () => {
+    const o = ev([r("C.inputs.population", q(10000)), r("C.q5.s1", "YES")]).outcomes;
+    expect(o.fullDpiaIndicated).toBe(true);
+    expect(o.fullBecause).toEqual(["q5"]);
+    expect(ev(confirm({ q5: "YES" })).outcomes.fullDpiaIndicated).toBe(false);
   });
   it("question 7 alone indicates TIA follow-up and never a full DPIA", () => {
     const o = ev(confirm({ q7: "YES" })).outcomes;
@@ -218,8 +201,9 @@ describe("independent outcomes", () => {
     expect(e.outcomes.headline).toBe("NO_CONFIRMED_INDICATION");
   });
   it("only says there is no screening indication when every question is answered and none is Yes", () => {
-    const all = Object.fromEntries((["q1", "q2", "q3", "q4", "q5", "q6", "q7"] as QId[]).map((k) => [k, "NO"]));
-    expect(ev(confirm(all)).outcomes.headline).toBe("NO_INDICATION");
+    const all = Object.fromEntries((["q1", "q2", "q3", "q4", "q6", "q7"] as QId[]).map((k) => [k, "NO"]));
+    const subs = ["s1", "s2", "s3", "s4", "s5", "s6"].map((k) => r(`C.q5.${k}`, "NO"));
+    expect(ev([...confirm(all), ...subs]).outcomes.headline).toBe("NO_INDICATION");
     expect(ev([]).outcomes.headline).toBe("NO_CONFIRMED_INDICATION");
   });
 });

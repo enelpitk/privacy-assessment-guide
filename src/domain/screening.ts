@@ -127,21 +127,16 @@ export function evaluateScreening(ctx: EvalCtx): ScreeningEvaluation {
   const q5: Q5Sub[] = (["s1", "s2", "s3", "s4", "s5", "s6"] as const).map((key) => {
     const id = `C.q5.${key}`;
     const risk = confirmed(id);
-    const count = qtyOf(ctx.get(`${id}.count`, ""));
+    // The 10 000 threshold comes from the total number of individuals in 3.1; there is no separate number per sub-question.
+    const count = population;
     const countTri = thresholdTri(count, T.q5);
     let result: Tri;
     if (risk === "NO" || countTri === "NO") result = "NO";
     else if (risk === "YES" && countTri === "YES") result = "YES";
     else result = "UNRESOLVED";
-    // A sub-population larger than the stated total is inconsistent; never adjusted silently.
-    const inconsistent = Boolean(count && population && count.min > population.max);
-    if (inconsistent) {
-      warnings.push(
-        `${Q5_LABELS[key]}: the number of individuals (${fmtQty(count!)}) is larger than the total entered in 3.1 (${fmtQty(population!)}). Correct one of them or explain the difference in the rationale.`,
-      );
-    }
+    const inconsistent = false;
     const riskText = risk === "YES" ? "risk applies" : risk === "NO" ? "risk does not apply" : "risk answer unresolved";
-    const countText = count ? `${fmtQty(count)} individuals` : "number of individuals not given";
+    const countText = count ? `${fmtQty(count)} individuals in total (3.1)` : "total number of individuals in 3.1 not given";
     return {
       key,
       label: Q5_LABELS[key],
@@ -150,7 +145,7 @@ export function evaluateScreening(ctx: EvalCtx): ScreeningEvaluation {
       countTri,
       result,
       inconsistent,
-      basis: `${riskText}; ${countText} (threshold ${T.q5.toLocaleString("en-GB")}, counts are not added across sub-questions)`,
+      basis: `${riskText}; ${countText} (threshold ${T.q5.toLocaleString("en-GB")})`,
     };
   });
   const q5Agg: Tri = q5.some((s) => s.result === "YES")
@@ -198,7 +193,7 @@ export function evaluateScreening(ctx: EvalCtx): ScreeningEvaluation {
     q5: {
       s: q5Agg,
       basis: [
-        "Yes if at least one of 5.1 to 5.6 is Yes (the risk applies AND it applies to 10 000 or more individuals). Counts are never added together.",
+        "Yes if at least one of 5.1 to 5.6 is Yes (the risk applies AND the total number of individuals in 3.1 is 10 000 or more).",
         ...q5.map((s) => `${s.label}: ${s.result === "YES" ? "Yes" : s.result === "NO" ? "No" : "unresolved"} – ${s.basis}.`),
       ],
     },
@@ -206,8 +201,7 @@ export function evaluateScreening(ctx: EvalCtx): ScreeningEvaluation {
       const s = thresholdTri(population, T.q6);
       const flags: string[] = [];
       const anyYes = (["q1", "q2", "q3", "q4", "q5"] as const).some((q) => {
-        const id = q === "q5" ? "C.q5" : `C.${q}`;
-        return confirmed(id) === "YES";
+        return q === "q5" ? q5Agg === "YES" : confirmed(`C.${q}`) === "YES";
       });
       if (population && population.max >= T.q6 && anyYes) {
         flags.push(
@@ -260,7 +254,8 @@ export function evaluateScreening(ctx: EvalCtx): ScreeningEvaluation {
   const questions = {} as Record<QId, QResult>;
   for (const q of QUESTION_IDS) {
     const fieldId = `C.${q}`;
-    const c = confirmed(fieldId);
+    // Question 5 is an introduction to 5.1 to 5.6 and is not answered separately: its result is derived from them.
+    const c = q === "q5" ? q5Agg : confirmed(fieldId);
     const sg = suggestions[q];
     const definiteSuggestion = !sg.none && sg.s !== "UNRESOLVED";
     const override = definiteSuggestion && c !== "UNRESOLVED" && c !== sg.s;
@@ -286,7 +281,9 @@ export function evaluateScreening(ctx: EvalCtx): ScreeningEvaluation {
   const unresolved = QUESTION_IDS.filter((q) => questions[q].confirmed === "UNRESOLVED").map((q) => {
     const r = ctx.get(`C.${q}`, "");
     const reason =
-      r?.state === "NOT_SURE" ? "marked “Not sure – I need help”" : r?.state === "COMPLETE_LATER" ? "marked “Complete later”" : "not answered yet";
+      q === "q5"
+        ? "sub-questions 5.1 to 5.6 are not all answered, or the total number of individuals in 3.1 is missing or near the threshold"
+        : r?.state === "NOT_SURE" ? "marked “Not sure – I need help”" : r?.state === "COMPLETE_LATER" ? "marked “Complete later”" : "not answered yet";
     return { q, reason };
   });
   const full = fullBecause.length > 0;
