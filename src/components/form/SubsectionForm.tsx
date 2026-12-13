@@ -15,7 +15,7 @@ import {
 } from "@/content";
 import type { EvalCtx } from "@/domain/conditions";
 import { canChangeRecords, isScreeningLock } from "@/domain/permissions";
-import { canWorkflow } from "@/domain/workflow";
+import { canWorkflow, rolesOf } from "@/domain/workflow";
 import {
   buildModel,
   isItemActive,
@@ -48,6 +48,13 @@ export function SubsectionForm({ subsectionId }: { subsectionId: string }) {
   const next = idx >= 0 ? order[idx + 1] : SUBSECTIONS[SUBSECTIONS.findIndex((s) => s.id === subsectionId) + 1];
 
   if (!sub) return <p>Unknown section.</p>;
+  // For the assigned DPO, "Next" after the screening outcome goes straight to the screening decision form (Gate 1).
+  const dpoDecidesNext = sub.id === "C8" && rolesOf(page.actor, page.ctx).assignedDpo && page.assessment.screeningStatus === "AWAITING_DPO";
+  const nextHref = dpoDecidesNext
+    ? `/assessments/${page.assessment.id}/review#screening-gate`
+    : next
+      ? `/assessments/${page.assessment.id}/s/${next.id}`
+      : "";
   const stage = STAGES.find((s) => s.id === sub.stage)!;
   const active = isSubsectionActive(sub, model.ctx);
   const canStructure = canChangeRecords(page.actor, page.ctx, sub.id);
@@ -90,11 +97,9 @@ export function SubsectionForm({ subsectionId }: { subsectionId: string }) {
             </p>
           </div>
         ) : null}
-        {!canStructure.ok && !screeningLocked ? (
+        {!canStructure.ok && !screeningLocked && sub.id !== "C9" ? (
           <p className="mt-3 max-w-prose2 rounded-md border border-slate-300 bg-slate-100 p-2 text-sm" role="status">
-            {sub.id === "C9"
-              ? "This section only shows the DPO screening decision. The decision is recorded on the Review and decisions page, not here."
-              : `You can read this section but not edit it. ${canStructure.reason}`}
+            You can read this section but not edit it. {canStructure.reason}
           </p>
         ) : null}
 
@@ -121,10 +126,10 @@ export function SubsectionForm({ subsectionId }: { subsectionId: string }) {
           {next ? (
             <a
               className="btn-primary"
-              href={`/assessments/${page.assessment.id}/s/${next.id}`}
+              href={nextHref}
               onClick={(e) => {
                 e.preventDefault();
-                void navigate(`/assessments/${page.assessment.id}/s/${next.id}`);
+                void navigate(nextHref);
               }}
             >
               Next: {next.title}

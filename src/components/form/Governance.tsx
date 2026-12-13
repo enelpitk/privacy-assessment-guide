@@ -238,7 +238,7 @@ function ScreeningCard({ gov }: { gov: GovernanceData }) {
   const valid = rationale.trim() !== "" && (!preOnly || (op.trim() !== "" && (!indicated || (exc.trim() !== "" && mit.trim() !== ""))));
 
   return (
-    <Card title="Gate 1: screening review (pre-assessment)">
+    <Card title="Gate 1: screening review (pre-assessment)" id="screening-gate">
       {gov.screening ? (
         <p>
           {(currentSubmission?.screeningSubmission?.withdrawn || currentSubmission?.screeningSubmission?.reopened) && s.screeningStatus !== "AWAITING_DPO" && s.screeningStatus !== "DECIDED" ? `Screening indications at the ${currentSubmission?.screeningSubmission?.reopened ? "superseded" : "withdrawn"} submission` : "Screening indications at submission"}:{" "}
@@ -1196,6 +1196,16 @@ export function GovStatus({ kind }: { kind: "screening" | "opinion" | "decision"
   const earlier = [...gov.opinions].reverse().find((o) => !o.superseded && o.earlierScreeningCycle && o.currentVersion);
   const od = [...gov.ownerDecisions].reverse().find((d) => d.currentVersion);
   const earlierVersions = gov.screeningDecisions.some((d) => !d.currentVersion) || gov.opinions.some((o) => !o.currentVersion) || gov.ownerDecisions.some((d) => !d.currentVersion);
+  // The assigned DPO with a screening to decide gets one clear way to the decision form instead of a status box.
+  if (kind === "screening" && !sd && page.assessment.screeningStatus === "AWAITING_DPO" && rolesOf(page.actor, page.ctx).assignedDpo) {
+    return (
+      <p>
+        <a className="btn-primary" href={`/assessments/${page.assessment.id}/review#screening-gate`}>
+          Record the screening decision
+        </a>
+      </p>
+    );
+  }
   return (
     <div className="max-w-prose2 space-y-1 rounded-md border border-slate-200 bg-white p-3 text-sm">
       {kind === "screening" ? (
@@ -1231,7 +1241,7 @@ export function GovStatus({ kind }: { kind: "screening" | "opinion" | "decision"
           <p>No owner decision is recorded yet.</p>
         )
       ) : null}
-      {earlierVersions ? <p className="help-text">Records made for earlier versions are historical and are not shown here. They are listed, with their version, on Review and decisions.</p> : null}
+      {earlierVersions && kind !== "screening" ? <p className="help-text">Records made for earlier versions are historical and are not shown here. They are listed, with their version, on Review and decisions.</p> : null}
       <p>{link}</p>
     </div>
   );

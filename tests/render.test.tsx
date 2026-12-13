@@ -862,3 +862,25 @@ describe("3.9 Screening outcome: the owner can send the pre-assessment to the DP
     expect(html).not.toContain("Submitted — awaiting");
   });
 });
+
+describe("DPO: from the screening outcome straight to the screening decision", () => {
+  const awaiting = (actor: PageData["actor"]) => {
+    const base = pageStub({ actor });
+    return { ...base, ctx: { ...base.ctx, screeningStatus: "AWAITING_DPO" as const }, assessment: { ...base.assessment, screeningStatus: "AWAITING_DPO" } };
+  };
+  it("sends the assigned DPO's 'Next' on 3.9 to the screening decision form (Gate 1)", () => {
+    const html = render("C8", awaiting({ id: "d1", roles: ["DPO"] })).replace(/<!-- -->/g, "");
+    expect(html).toContain('href="/assessments/a1/review#screening-gate"');
+    expect(html).toContain("Next: DPO screening decision");
+  });
+  it("keeps the normal 'Next' for the owner", () => {
+    const html = render("C8", awaiting({ id: "o1", roles: ["OWNER"] })).replace(/<!-- -->/g, "");
+    expect(html).toContain('href="/assessments/a1/s/C9"');
+    expect(html).not.toContain("#screening-gate");
+  });
+  it("3.10 shows no explanatory read-only box", () => {
+    const html = render("C9", awaiting({ id: "d1", roles: ["DPO"] })).replace(/<!-- -->/g, "");
+    expect(html).not.toContain("This section only shows the DPO screening decision");
+    expect(html).not.toContain("You can read this section but not edit it");
+  });
+});
