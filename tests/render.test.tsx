@@ -705,7 +705,7 @@ describe("5.5 Scope of the processing: no overall summary box", () => {
     const html = render("E5", pageWithRecords()).replace(/<!-- -->/g, "");
     expect(html).not.toContain("overall summary");
     expect(html).not.toContain("(optional)");
-    expect(html).toContain(">Scope of the processing<");
+    expect(html).not.toContain(">Scope of the processing<"); // the section title already says it
     expect(html).toContain(">Guidance<");
     expect(html.match(/<textarea/g)?.length).toBe(4);
     expect(html).toContain("Approximately how many individuals are affected?");
@@ -717,7 +717,7 @@ describe("5.4 Nature of the processing: heading and Guidance without a text box"
   it("shows 'Nature of the processing' with its Guidance but no overall-summary wording or box", () => {
     const html = render("E4", pageWithRecords()).replace(/<!-- -->/g, "");
     expect(html).not.toContain("overall summary");
-    expect(html).toContain(">Nature of the processing<");
+    expect(html).not.toContain(">Nature of the processing<"); // the section title already says it
     expect(html).toContain(">Guidance<");
     expect(html.match(/<textarea/g)?.length).toBe(4); // the four questions only
   });
@@ -727,7 +727,7 @@ describe("5.6 Context of the processing: heading and Guidance without a text box
   it("shows 'Context of the processing' with its Guidance but no overall-summary wording or box", () => {
     const html = render("E6", pageWithRecords()).replace(/<!-- -->/g, "");
     expect(html).not.toContain("overall summary");
-    expect(html).toContain(">Context of the processing<");
+    expect(html).not.toContain(">Context of the processing<"); // the section title already says it
     expect(html).toContain(">Guidance<");
     expect(html.match(/<textarea/g)?.length).toBe(4);
   });

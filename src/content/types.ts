@@ -86,9 +86,8 @@ export interface FieldDef {
   noAnswerOptions?: boolean;
   /** No "Guidance" disclosure under this field (the wording stays in the content and exports). */
   noGuidance?: boolean;
-  /** Form only: show just a heading (formLabel, else label) and its Guidance, with no input box. Stored data and exports are unchanged. */
+  /** Form only: show just the Guidance disclosure (no label, no input box). Stored data and exports are unchanged. */
   noInput?: boolean;
-  formLabel?: string;
   /** A subsection-level "Not sure – I need help" request. Active (true) means unresolved. */
   helpRequest?: boolean;
   /** Hide the suggestion list in the entity picker. */

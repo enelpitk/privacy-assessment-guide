@@ -281,12 +281,11 @@ export const STAGE_E: StageDef = {
           "Illustration only: loan application data is collected via the online portal, stored in the core banking system, shared with a credit bureau for scoring, and deleted ten years after the relationship ends. No manual processing is involved.",
       },
       items: [
-        // Shown as a heading with its Guidance only: no input box. Wording and any saved answer are kept (noInput).
+        // Shown as its Guidance only (the section title already names it): no label, no input box. Wording and any saved answer are kept (noInput).
         longtext("E.nature", "Nature of the processing — overall summary (optional)", {
           optional: true,
           noAnswerOptions: true,
-          noInput: true,
-          formLabel: "Nature of the processing",
+          noInput: true,
           sourceText:
             "Nature of the processing. Describe how personal data is handled throughout its lifecycle. Explain: how and from whom is the data collected? How is the data used, and which systems store or process it? Who is the data shared with, if anyone? How long is the data kept, and how is it deleted or anonymised?",
         }),
@@ -312,12 +311,11 @@ export const STAGE_E: StageDef = {
           "Illustration only: approximately 50 000 customer records processed monthly; data includes name, ID number, income and transaction history; retained for the period required by the applicable law; processing covers residents of one country only.",
       },
       items: [
-        // Shown as a heading with its Guidance only: no input box. Wording and any saved answer are kept (noInput).
+        // Shown as its Guidance only (the section title already names it): no label, no input box. Wording and any saved answer are kept (noInput).
         longtext("E.scope", "Scope of the processing — overall summary (optional)", {
           optional: true,
           noAnswerOptions: true,
-          noInput: true,
-          formLabel: "Scope of the processing",
+          noInput: true,
           sourceText:
             "Scope of the processing. Describe the scale of the processing. Explain: approximately how many individuals are affected? How much personal data is processed, and how often? How long is the data retained? Which countries or regions does the processing cover?",
         }),
@@ -338,12 +336,11 @@ export const STAGE_E: StageDef = {
           "Illustration only: data subjects are existing customers who provided data during onboarding. They would reasonably expect their transaction data to be used for fraud detection. No vulnerable groups are involved. Automated decision-making is used, which may be unexpected by some customers.",
       },
       items: [
-        // Shown as a heading with its Guidance only: no input box. Wording and any saved answer are kept (noInput).
+        // Shown as its Guidance only (the section title already names it): no label, no input box. Wording and any saved answer are kept (noInput).
         longtext("E.context", "Context of the processing — overall summary (optional)", {
           optional: true,
           noAnswerOptions: true,
-          noInput: true,
-          formLabel: "Context of the processing",
+          noInput: true,
           sourceText:
             "Context of the processing. Describe the circumstances in which the personal data is processed. Explain: what is your relationship with the individuals whose data is processed? Would they reasonably expect their data to be used in this way? Does the processing involve vulnerable individuals, such as children or elderly people? Is the processing new, unusual or particularly sensitive?",
         }),

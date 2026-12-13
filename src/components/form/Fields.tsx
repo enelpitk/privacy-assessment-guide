@@ -168,7 +168,6 @@ export function FieldBlock({
   if (def.noInput) {
     return (
       <div>
-        <p className="label">{def.formLabel ?? def.label}</p>
         <HelpDetails def={def} />
       </div>
     );
