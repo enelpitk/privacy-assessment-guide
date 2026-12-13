@@ -148,12 +148,11 @@ describe("validations", () => {
     expect(validateScreeningDecision({ decision: "PROCEED_FULL", rationale: "" }, false)).toHaveLength(1);
     expect(validateScreeningDecision({ decision: "PROCEED_FULL", rationale: "ok" }, true)).toEqual([]);
   });
-  it("pre-assessment sufficient needs the short opinion; an exception also needs justification and mitigation", () => {
+  it("pre-assessment sufficient needs no separate opinion (it is derived); an exception also needs justification and mitigation", () => {
     const base = { decision: "PRE_ASSESSMENT_SUFFICIENT" as const, rationale: "r" };
-    expect(validateScreeningDecision(base, false)).toHaveLength(2);
-    expect(validateScreeningDecision({ ...base, opinionCategory: "NO_OBJECTIONS", opinionText: "t" }, false)).toEqual([]);
-    expect(validateScreeningDecision({ ...base, opinionCategory: "NO_OBJECTIONS", opinionText: "t" }, true)).toHaveLength(2);
-    expect(validateScreeningDecision({ ...base, opinionCategory: "NO_OBJECTIONS", opinionText: "t", exceptionJustification: "j", mitigationControls: "m" }, true)).toEqual([]);
+    expect(validateScreeningDecision(base, false)).toEqual([]);
+    expect(validateScreeningDecision(base, true)).toHaveLength(2);
+    expect(validateScreeningDecision({ ...base, exceptionJustification: "j", mitigationControls: "m" }, true)).toEqual([]);
   });
   it("owner decisions: rationale, blocking issues, departure from the opinion, conditions", () => {
     const s = { openBlocking: 0, latestOpinion: "NO_OBJECTIONS" as const };

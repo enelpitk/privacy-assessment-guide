@@ -253,8 +253,7 @@ export function validateScreeningDecision(i: ScreeningDecisionInput, screeningIn
       if (blank(i.exceptionJustification)) e.push("A full DPIA was indicated, so an exception justification is required.");
       if (blank(i.mitigationControls)) e.push("A full DPIA was indicated, so the relevant mitigation controls must be recorded.");
     }
-    if (!i.opinionCategory) e.push("Choose an opinion category for the short formal opinion.");
-    if (blank(i.opinionText)) e.push("Write the short formal opinion.");
+    // The short formal opinion is derived from the rationale and advice when it is not written separately.
   }
   return e;
 }

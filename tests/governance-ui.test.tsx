@@ -180,7 +180,7 @@ describe("review screen shows the right actions to the right role", () => {
         { id: "v2", versionNumber: "2.0", kind: "DRAFT", createdAt: "2026-11-09T10:00:00.000Z", reason: "Review", changeDescription: "x", categories: [], current: true, rejected: false },
       ],
     });
-    const html = review("owner", g);
+    const html = review("owner", g) + history("owner", g); // screening decisions are listed on History and versions
     expect((html.match(/Version 1\.0 — earlier version, historical; does not apply to this version/g) ?? []).length).toBe(3);
     expect(html).toContain("No decision recorded yet for this version");
     expect(html).toContain("Available after the DPO decides that a full assessment should proceed");
@@ -239,7 +239,7 @@ describe("review screen shows the right actions to the right role", () => {
     const decision = { id: "sd1", dpoName: "Dana Whitfield", decision: "PROCEED_FULL", rationale: "Proceed", exceptionJustification: null, mitigationControls: null, advice: null, indicatedFull: false, superseded: true, versionNumber: "1.0", currentVersion: true, createdAt: "2026-11-08T11:00:00.000Z" };
     const g = gov({ snapshots: snaps, screeningDecisions: [decision], screening: { fullDpiaIndicated: false, tiaIndicated: false, unresolved: [], snapshotId: "s2" }, state: { ...gov().state, screeningStatus: "AWAITING_DPO" } });
     const html = review("owner", g, { screeningStatus: "AWAITING_DPO" });
-    expect(html).toContain("Superseded");
+    expect(history("owner", g)).toContain("Superseded"); // the decision list is on History and versions
     expect(html).toContain("New submission.");
     expect(html).toContain("superseded when the screening was reopened");
     expect(html).toContain("Only this submission is under review.");

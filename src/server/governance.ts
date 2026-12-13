@@ -235,8 +235,10 @@ async function recordScreeningDecision(user: CurrentUser, l: Loaded, i: Extract<
           snapshotId: snap.id,
           dpoId: user.id,
           kind: "SCREENING",
-          category: i.opinionCategory!,
-          opinionText: i.opinionText!.trim(),
+          // Not written separately in the form: the rationale is the opinion text; advice makes it "Recommendations / conditions".
+          category: i.opinionCategory ?? (i.advice?.trim() ? "RECOMMENDATIONS" : "NO_OBJECTIONS"),
+          opinionText: i.opinionText?.trim() || i.rationale.trim(),
+          recommendations: i.advice?.trim() || null,
         },
       });
     }

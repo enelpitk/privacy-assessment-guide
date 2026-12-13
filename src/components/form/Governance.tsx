@@ -229,13 +229,11 @@ function ScreeningCard({ gov }: { gov: GovernanceData }) {
   const [advice, setAdvice] = useState("");
   const [exc, setExc] = useState("");
   const [mit, setMit] = useState("");
-  const [cat, setCat] = useState("NO_OBJECTIONS");
-  const [op, setOp] = useState("");
   const indicated = gov.screening?.fullDpiaIndicated ?? false;
   // The submission this card is about: the latest screening snapshot of the current version.
   const currentSubmission = gov.snapshots.find((x) => x.id === gov.screening?.snapshotId);
   const preOnly = decision === "PRE_ASSESSMENT_SUFFICIENT";
-  const valid = rationale.trim() !== "" && (!preOnly || (op.trim() !== "" && (!indicated || (exc.trim() !== "" && mit.trim() !== ""))));
+  const valid = rationale.trim() !== "" && (!preOnly || !indicated || (exc.trim() !== "" && mit.trim() !== ""));
 
   return (
     <Card title="Gate 1: screening review (pre-assessment)" id="screening-gate">
@@ -290,7 +288,7 @@ function ScreeningCard({ gov }: { gov: GovernanceData }) {
           action="recordScreeningDecision"
           submit="Record screening decision"
           valid={valid}
-          fields={{ snapshotId: gov.screening?.snapshotId ?? undefined, decision, rationale, advice: advice || undefined, exceptionJustification: exc || undefined, mitigationControls: mit || undefined, opinionCategory: preOnly ? cat : undefined, opinionText: preOnly ? op : undefined }}
+          fields={{ snapshotId: gov.screening?.snapshotId ?? undefined, decision, rationale, advice: advice || undefined, exceptionJustification: exc || undefined, mitigationControls: mit || undefined }}
         >
           <fieldset>
             <legend className="font-medium">Decision (DPO)</legend>
@@ -314,44 +312,12 @@ function ScreeningCard({ gov }: { gov: GovernanceData }) {
                   <TextArea label="Relevant mitigation controls" value={mit} onChange={setMit} />
                 </>
               ) : null}
-              <p className="font-medium">Short formal opinion (recorded in the same action)</p>
-              <label className="block">
-                Opinion category
-                <select className="input mt-1" value={cat} onChange={(e) => setCat(e.target.value)}>
-                  {Object.entries(OPINION_LABEL).map(([k, l]) => (
-                    <option key={k} value={k}>
-                      {l}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <TextArea label="Opinion" value={op} onChange={setOp} />
             </>
           ) : null}
         </Form>
       ) : null}
       {roles.otherDpo && s.screeningStatus === "AWAITING_DPO" ? <p className="help-text">Only {gov.dpoName}, the assigned DPO, can record this decision. You can view and comment.</p> : null}
 
-      {gov.screeningDecisions.length ? (
-        <div>
-          <h3 className="font-semibold">Screening decisions (history)</h3>
-          <ul className="mt-1 space-y-2">
-            {gov.screeningDecisions.map((d) => (
-              <li key={d.id} className={`rounded border p-2 ${d.superseded || !d.currentVersion ? "border-slate-200 bg-slate-50 text-ink-soft" : "border-slate-300 bg-white"}`}>
-                <p>
-                  <strong>{SCREENING_DECISION_LABEL[d.decision as keyof typeof SCREENING_DECISION_LABEL]}</strong> — {d.dpoName}, {formatTime(d.createdAt)}
-                  <VersionTag versionNumber={d.versionNumber} currentVersion={d.currentVersion} />
-                  {d.superseded ? <span className="chip-neutral ml-2">Superseded</span> : null}
-                </p>
-                <p className="whitespace-pre-wrap">{d.rationale}</p>
-                {d.exceptionJustification ? <p className="whitespace-pre-wrap"><strong>Exception:</strong> {d.exceptionJustification}</p> : null}
-                {d.mitigationControls ? <p className="whitespace-pre-wrap"><strong>Mitigation controls:</strong> {d.mitigationControls}</p> : null}
-                {d.advice ? <p className="whitespace-pre-wrap"><strong>Advice:</strong> {d.advice}</p> : null}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
     </Card>
   );
 }
@@ -986,6 +952,30 @@ export function TeamPanel({ gov }: { gov: GovernanceData }) {
 
 // ------------------------------------------------------------------ history and versions
 
+/** The screening decisions recorded for this assessment (shown on History and versions). */
+function ScreeningDecisionHistory({ gov }: { gov: GovernanceData }) {
+  if (gov.screeningDecisions.length === 0) return null;
+  return (
+    <Card title="Screening decisions">
+      <ul className="space-y-2">
+            {gov.screeningDecisions.map((d) => (
+              <li key={d.id} className={`rounded border p-2 ${d.superseded || !d.currentVersion ? "border-slate-200 bg-slate-50 text-ink-soft" : "border-slate-300 bg-white"}`}>
+                <p>
+                  <strong>{SCREENING_DECISION_LABEL[d.decision as keyof typeof SCREENING_DECISION_LABEL]}</strong> — {d.dpoName}, {formatTime(d.createdAt)}
+                  <VersionTag versionNumber={d.versionNumber} currentVersion={d.currentVersion} />
+                  {d.superseded ? <span className="chip-neutral ml-2">Superseded</span> : null}
+                </p>
+                <p className="whitespace-pre-wrap">{d.rationale}</p>
+                {d.exceptionJustification ? <p className="whitespace-pre-wrap"><strong>Exception:</strong> {d.exceptionJustification}</p> : null}
+                {d.mitigationControls ? <p className="whitespace-pre-wrap"><strong>Mitigation controls:</strong> {d.mitigationControls}</p> : null}
+                {d.advice ? <p className="whitespace-pre-wrap"><strong>Advice:</strong> {d.advice}</p> : null}
+              </li>
+            ))}
+          </ul>
+    </Card>
+  );
+}
+
 export function HistoryPanel({ gov }: { gov: GovernanceData }) {
   const { page } = useStoreCtx();
   const roles = rolesOf(page.actor, page.ctx);
@@ -1028,6 +1018,8 @@ export function HistoryPanel({ gov }: { gov: GovernanceData }) {
         </ul>
         <p className="help-text">Snapshots are read-only. Earlier versions, opinions and decisions stay with the version they belong to.</p>
       </Card>
+
+      <ScreeningDecisionHistory gov={gov} />
 
       {roles.owner && s.lifecycle === "FINALISED" ? (
         <Card title="Start review / update">

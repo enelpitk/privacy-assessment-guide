@@ -188,14 +188,21 @@ describe("screening gate", () => {
     expect(A()).toMatchObject({ screeningStatus: "DECIDED", screeningPath: "FULL", lifecycle: "DRAFT" });
   });
 
-  it("a decision needs a rationale; a pre-assessment-only decision needs the short opinion in the same action", async () => {
+  it("a decision needs a rationale; a pre-assessment-only decision records its short opinion in the same action", async () => {
     completeAll();
     await act(owner, { action: "submitScreening" });
     expect(await status(act(dpo1, { action: "recordScreeningDecision", snapshotId: currentSubmission(), decision: "PROCEED_FULL", rationale: " " }))).toBe(422);
-    expect(await status(act(dpo1, { action: "recordScreeningDecision", snapshotId: currentSubmission(), decision: "PRE_ASSESSMENT_SUFFICIENT", rationale: "No indication" }))).toBe(422);
     expect(await status(act(dpo1, { action: "recordScreeningDecision", snapshotId: currentSubmission(), decision: "PRE_ASSESSMENT_SUFFICIENT", rationale: "No indication", opinionCategory: "NO_OBJECTIONS", opinionText: "No objections to proceeding on this basis." }))).toBe(200);
     expect(A()).toMatchObject({ screeningStatus: "DECIDED", screeningPath: "PRE_ONLY", lifecycle: "AWAITING_OWNER_DECISION" });
     expect(table("dpoOpinion")).toHaveLength(1);
+  });
+
+  it("a pre-assessment-only decision without a separate opinion derives it from the rationale and advice", async () => {
+    completeAll();
+    await act(owner, { action: "submitScreening" });
+    expect(await status(act(dpo1, { action: "recordScreeningDecision", snapshotId: currentSubmission(), decision: "PRE_ASSESSMENT_SUFFICIENT", rationale: "No risk indicated", advice: "Review again after launch" }))).toBe(200);
+    expect(table("dpoOpinion")).toHaveLength(1);
+    expect(table("dpoOpinion")[0]).toMatchObject({ kind: "SCREENING", category: "RECOMMENDATIONS", opinionText: "No risk indicated", recommendations: "Review again after launch" });
   });
 
   it("an exception (pre-assessment sufficient although a full DPIA was indicated) needs justification and mitigation controls", async () => {
@@ -638,7 +645,7 @@ describe("CD-34: an earlier short opinion stays historical after the screening i
     expect(await status(act(owner, { action: "reopenScreening" }))).toBe(200);
   }
 
-  it("keeps the short opinion and its snapshot unchanged, and the new cycle needs its own decision and opinion", async () => {
+  it("keeps the short opinion and its snapshot unchanged, and the new cycle needs its own decision", async () => {
     await preOnlyThenReopen();
     const first = table("dpoOpinion")[0];
     expect(table("dpoOpinion")).toHaveLength(1);
@@ -649,8 +656,6 @@ describe("CD-34: an earlier short opinion stays historical after the screening i
     expect(await status(act(owner, { action: "submitFull" }))).toBe(409);
     completeAll();
     await act(owner, { action: "submitScreening" });
-    expect(await status(act(dpo1, { action: "recordScreeningDecision", snapshotId: currentSubmission(), decision: "PRE_ASSESSMENT_SUFFICIENT", rationale: "Again" }))).toBe(422); // a new short opinion is required
-    expect(table("screeningDecision").filter((d) => !d.supersededAt)).toHaveLength(0);
     await act(dpo1, { action: "recordScreeningDecision", snapshotId: currentSubmission(), decision: "PROCEED_FULL", rationale: "Full assessment needed" });
     expect(await status(act(owner, { action: "ownerDecision", decision: "APPROVED", rationale: "Using the old opinion" }))).toBe(409); // still no full-review opinion
     completeAll();
