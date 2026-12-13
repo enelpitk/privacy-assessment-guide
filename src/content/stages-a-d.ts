@@ -18,6 +18,13 @@ import {
 } from "./build";
 import type { StageDef } from "./types";
 
+/** The same help for the two counts on 3.1 Screening inputs, without the sentence about marking "Not sure". */
+const inputCountHelp = {
+  inline: "Give your best estimate. A range is fine.",
+  explain:
+    "Counts help the screening rules in this template. They are organisational template thresholds, not universal legal thresholds. All counts should refer to the same scope and time period.",
+};
+
 const quantityHelp = {
   inline:
     "Give your best estimate. A range is fine. If you genuinely do not know, mark this “Not sure — I need help”.",
@@ -245,6 +252,7 @@ export const STAGE_C: StageDef = {
       stage: "C",
       title: "Screening inputs",
       summary: "Simple facts about how many people are involved.",
+      answerControls: "none",
       intro:
         "Start here: enter simple counts. Later versions of this application will use them to suggest answers to the screening questions, which you always confirm yourself.",
       items: [
@@ -261,12 +269,12 @@ export const STAGE_C: StageDef = {
         quantity(
           "C.inputs.population",
           "Approximately how many individuals does the processing involve in total?",
-          { help: quantityHelp },
+          { help: inputCountHelp },
         ),
         quantity(
           "C.inputs.specialCount",
           "Approximately how many individuals have special category or criminal conviction/offence data processed? (Count each person once.)",
-          { help: quantityHelp, optional: true },
+          { help: inputCountHelp, optional: true },
         ),
         note(
           "C.inputs.note",

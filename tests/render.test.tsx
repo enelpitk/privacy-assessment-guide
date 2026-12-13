@@ -541,3 +541,31 @@ describe("3.3 Screening question 2: only the main question remains", () => {
     expect(c4).toContain("Worked out with the template");
   });
 });
+
+describe("3.1 Screening inputs", () => {
+  const html = () => render("C0", pageStub()).replace(/<!-- -->/g, "");
+
+  it("has no 'Answer options' section anywhere on the page, and keeps the three inputs", () => {
+    const h = html();
+    expect(h).not.toContain("Answer options");
+    expect(h).toContain("Scope and time period these counts refer to");
+    expect(h).toContain("Approximately how many individuals does the processing involve in total?");
+    expect(h).toContain("Approximately how many individuals have special category");
+    expect((h.match(/I can only give a range/g) ?? []).length).toBe(2); // the range option stays
+  });
+  it("the guidance of the two counts no longer says to mark 'Not sure', but keeps the rest", () => {
+    const h = html();
+    expect(h).not.toContain("genuinely do not know");
+    expect(h).not.toContain("Not sure — I need help");
+    expect((h.match(/Give your best estimate\. A range is fine\./g) ?? []).length).toBe(2);
+  });
+  it("other screening pages keep their 'Answer options' and the original count guidance (3.2 and 3.6)", () => {
+    expect(render("C1", pageStub())).toContain("Answer options");
+    expect(render("C5", pageStub())).toContain("genuinely do not know");
+  });
+  it("an existing unresolved state on a count stays visible even though the options control is gone", () => {
+    const p = pageStub({ fields: { "C.inputs.population|": { value: null, state: "NOT_SURE", rationale: null, revision: 1, editorName: "A", lastEditedAt: "2026-11-07T10:00:00.000Z" } } });
+    const h = render("C0", p).replace(/<!-- -->/g, "");
+    expect(h).toContain("Not sure — I need help — unresolved, not “No”");
+  });
+});
