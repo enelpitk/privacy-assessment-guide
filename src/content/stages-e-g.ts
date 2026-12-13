@@ -182,7 +182,7 @@ export const STAGE_E: StageDef = {
                 opt("sexlife", "Data concerning a natural person's sex life or sexual orientation", "E.sc.cat.sexlife"),
                 opt("criminal", "Data relating to criminal convictions and offences", "E.sc.cat.criminal"),
               ],
-              { added: true },
+              { added: true, noAnswerOptions: true },
             ),
             multi(
               "E.sc.revealingDetail",
@@ -195,17 +195,21 @@ export const STAGE_E: StageDef = {
               ],
               {
                 added: true,
+                noAnswerOptions: true,
                 activeWhen: { f: "E.sc.categories", includes: "revealing", scope: "record" },
               },
             ),
             multi("E.sc.cond", "Conditions for processing special category data — Article 9(2) GDPR", ART9_CONDITIONS, {
+              noAnswerOptions: true,
               activeWhen: { f: "E.sc.categories", includesOtherThan: "criminal", scope: "record" },
               help: { essential: true, inline: "Select every condition that applies. Criminal offence data is handled separately below." },
             }),
             longtext("E.sc.justification", "Justification", {
+              noAnswerOptions: true,
               help: { inline: "Explain why the condition applies." },
             }),
             longtext("E.sc.criminalAuth", "Authorisation for criminal conviction and offence data", {
+              noAnswerOptions: true,
               activeWhen: { f: "E.sc.categories", includes: "criminal", scope: "record" },
               help: {
                 inline:
@@ -243,7 +247,7 @@ export const STAGE_E: StageDef = {
         longtext(
           "E.sec.question",
           "Explain whether the personal data will be used for any purpose other than the one for which it was originally collected",
-          { activeWhen: { yesOrUnsure: "E.sec.applies" } },
+          { noAnswerOptions: true, activeWhen: { yesOrUnsure: "E.sec.applies" } },
         ),
         collection(
           "E.sec.uses",
@@ -279,14 +283,17 @@ export const STAGE_E: StageDef = {
       items: [
         longtext("E.nature", "Nature of the processing — overall summary (optional)", {
           optional: true,
+          noAnswerOptions: true,
           sourceText:
             "Nature of the processing. Describe how personal data is handled throughout its lifecycle. Explain: how and from whom is the data collected? How is the data used, and which systems store or process it? Who is the data shared with, if anyone? How long is the data kept, and how is it deleted or anonymised?",
         }),
-        longtext("E.nature.collection", "How and from whom is the data collected?", { added: true }),
-        longtext("E.nature.use", "How is the data used, and which systems store or process it?", { added: true }),
-        longtext("E.nature.sharing", "Who is the data shared with, if anyone?", { added: true }),
-        longtext("E.nature.retention", "How long is the data kept, and how is it deleted or anonymised?", { added: true }),
+        longtext("E.nature.collection", "How and from whom is the data collected?", { added: true, noAnswerOptions: true }),
+        longtext("E.nature.use", "How is the data used, and which systems store or process it?", { added: true, noAnswerOptions: true }),
+        longtext("E.nature.sharing", "Who is the data shared with, if anyone?", { added: true, noAnswerOptions: true }),
+        longtext("E.nature.retention", "How long is the data kept, and how is it deleted or anonymised?", { added: true, noAnswerOptions: true }),
         link("E.nature.docRef", "Reference to an existing data flow diagram or process description", {
+          noAnswerOptions: true,
+          noGuidance: true,
           help: { inline: "Optional text or link to where it is kept." },
         }),
       ],
@@ -304,13 +311,14 @@ export const STAGE_E: StageDef = {
       items: [
         longtext("E.scope", "Scope of the processing — overall summary (optional)", {
           optional: true,
+          noAnswerOptions: true,
           sourceText:
             "Scope of the processing. Describe the scale of the processing. Explain: approximately how many individuals are affected? How much personal data is processed, and how often? How long is the data retained? Which countries or regions does the processing cover?",
         }),
-        longtext("E.scope.individuals", "Approximately how many individuals are affected?", { added: true }),
-        longtext("E.scope.volume", "How much personal data is processed, and how often?", { added: true }),
-        longtext("E.scope.retention", "How long is the data retained?", { added: true }),
-        longtext("E.scope.regions", "Which countries or regions does the processing cover?", { added: true }),
+        longtext("E.scope.individuals", "Approximately how many individuals are affected?", { added: true, noAnswerOptions: true }),
+        longtext("E.scope.volume", "How much personal data is processed, and how often?", { added: true, noAnswerOptions: true }),
+        longtext("E.scope.retention", "How long is the data retained?", { added: true, noAnswerOptions: true }),
+        longtext("E.scope.regions", "Which countries or regions does the processing cover?", { added: true, noAnswerOptions: true }),
       ],
     },
     {
@@ -326,13 +334,14 @@ export const STAGE_E: StageDef = {
       items: [
         longtext("E.context", "Context of the processing — overall summary (optional)", {
           optional: true,
+          noAnswerOptions: true,
           sourceText:
             "Context of the processing. Describe the circumstances in which the personal data is processed. Explain: what is your relationship with the individuals whose data is processed? Would they reasonably expect their data to be used in this way? Does the processing involve vulnerable individuals, such as children or elderly people? Is the processing new, unusual or particularly sensitive?",
         }),
-        longtext("E.context.relationship", "What is your relationship with the individuals whose data is processed?", { added: true }),
-        longtext("E.context.expectation", "Would they reasonably expect their data to be used in this way?", { added: true }),
-        longtext("E.context.vulnerable", "Does the processing involve vulnerable individuals, such as children or elderly people?", { added: true }),
-        longtext("E.context.sensitivity", "Is the processing new, unusual or particularly sensitive?", { added: true }),
+        longtext("E.context.relationship", "What is your relationship with the individuals whose data is processed?", { added: true, noAnswerOptions: true }),
+        longtext("E.context.expectation", "Would they reasonably expect their data to be used in this way?", { added: true, noAnswerOptions: true }),
+        longtext("E.context.vulnerable", "Does the processing involve vulnerable individuals, such as children or elderly people?", { added: true, noAnswerOptions: true }),
+        longtext("E.context.sensitivity", "Is the processing new, unusual or particularly sensitive?", { added: true, noAnswerOptions: true }),
       ],
     },
     {

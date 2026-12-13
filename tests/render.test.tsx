@@ -658,3 +658,44 @@ describe("5.1 Purposes, data and lawful basis", () => {
     expect(html.indexOf("Justification")).toBeGreaterThan(at);
   });
 });
+
+describe("5.2 Special category and criminal offence data", () => {
+  it("keeps only the 'Answer options' under the Yes/No question", () => {
+    const html = render("E2", pageWithRecords()).replace(/<!-- -->/g, "");
+    expect(html).toContain("Does the processing involve special category personal data");
+    expect((html.match(/Answer options for /g) ?? []).length).toBe(1); // one control, under the Yes/No question
+    const at = html.indexOf("Answer options");
+    if (at >= 0) expect(html.indexOf("Special categories of personal data")).toBeGreaterThan(at);
+  });
+});
+
+describe("5.3 Further use of personal data", () => {
+  it("has no 'Answer options' under the Explain box", () => {
+    const html = render("E3", pageWithRecords()).replace(/<!-- -->/g, "");
+    expect(html).toContain("Explain whether the personal data will be used");
+    const at = html.indexOf("Explain whether the personal data will be used");
+    expect(html.slice(at, at + 1500)).not.toContain("Answer options for Explain whether");
+    expect(html).toContain("Answer options for Will personal data be used");
+  });
+});
+
+describe("5.4 Nature of the processing", () => {
+  it("has no 'Answer options' anywhere and no Guidance under the data flow reference", () => {
+    const html = render("E4", pageWithRecords()).replace(/<!-- -->/g, "");
+    expect(html).not.toContain("Answer options");
+    const at = html.indexOf("Reference to an existing data flow diagram");
+    expect(at).toBeGreaterThan(0);
+    expect(html.slice(at, at + 600)).not.toContain(">Guidance<");
+    expect(html).toContain("How and from whom is the data collected?");
+  });
+});
+
+describe("5.5 and 5.6 have no 'Answer options'", () => {
+  it("shows the questions without any 'Answer options' control", () => {
+    for (const [sub, q] of [["E5", "Approximately how many individuals are affected?"], ["E6", "What is your relationship with the individuals"]]) {
+      const html = render(sub, pageWithRecords()).replace(/<!-- -->/g, "");
+      expect(html, sub).toContain(q);
+      expect(html, sub).not.toContain("Answer options");
+    }
+  });
+});
